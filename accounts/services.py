@@ -37,7 +37,7 @@ class GoogleAccessTokens:
 
 
 class GoogleRawLoginFlowService:
-    API_URI = reverse_lazy("core:callback-raw")
+    API_URI = reverse_lazy("accounts:callback-raw")
 
     GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/auth"
     GOOGLE_ACCESS_TOKEN_OBTAIN_URL = "https://oauth2.googleapis.com/token"
@@ -141,7 +141,7 @@ class GoogleRawLoginFlowService:
 
 def google_raw_login_get_credentials() -> GoogleRawLoginCredentials:
     client_id = settings.GOOGLE_OAUTH2_CLIENT_ID
-    client_secret = settings.GOOGLE_OAUTH2_SECRET_ID
+    client_secret = settings.GOOGLE_OAUTH2_CLIENT_SECRET
     project_id = settings.GOOGLE_OAUTH2_PROJECT_ID
 
     if not client_id:

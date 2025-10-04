@@ -184,18 +184,19 @@ if not DEBUG:
             BASE_DIR / 'GeoLite2-City.mmdb'  # Default fallback
         )
 
+
+# Google Recaptcha Configuration
+GOOGLE_RECAPTCHA_SECRET_KEY = config('GOOGLE_RECAPTCHA_SECRET_KEY')
+GOOGLE_RECAPTCHA_SITE_KEY = config('GOOGLE_RECAPTCHA_SITE_KEY')
+
+# Google OAuth2 Configuration
+GOOGLE_OAUTH2_CLIENT_ID = config('GOOGLE_OAUTH2_CLIENT_ID', default='')
+GOOGLE_OAUTH2_CLIENT_SECRET = config('GOOGLE_OAUTH2_CLIENT_SECRET', default='')
+GOOGLE_OAUTH2_PROJECT_ID = config('GOOGLE_OAUTH2_PROJECT_ID', default='')
+GOOGLE_OAUTH2_REDIRECT_URI = config('GOOGLE_OAUTH2_REDIRECT_URI', default='http://localhost:8000/auth/google/callback')
+BASE_BACKEND_URL = config('BASE_BACKEND_URL', default='http://localhost:8000')
+    
 if not DEBUG:
-    # Google Recaptcha Configuration
-    GOOGLE_RECAPTCHA_SECRET_KEY = config('GOOGLE_RECAPTCHA_SECRET_KEY')
-    GOOGLE_RECAPTCHA_SITE_KEY = config('GOOGLE_RECAPTCHA_SITE_KEY')
-
-    # Google OAuth2 Configuration
-    GOOGLE_OAUTH2_CLIENT_ID = config('GOOGLE_OAUTH2_CLIENT_ID', default='')
-    GOOGLE_OAUTH2_CLIENT_SECRET = config('GOOGLE_OAUTH2_CLIENT_SECRET', default='')
-    GOOGLE_OAUTH_PROJECT_ID = config('GOOGLE_OAUTH_PROJECT_ID', default='')
-    GOOGLE_OAUTH2_REDIRECT_URI = config('GOOGLE_OAUTH2_REDIRECT_URI', default='http://localhost:8000/auth/google/callback')
-    BASE_BACKEND_URL = config('BASE_BACKEND_URL', default='http://localhost:8000')
-
     # Google Maps API Key
     GOOGLE_MAPS_API_KEY = config('GOOGLE_MAPS_API_KEY')
 
