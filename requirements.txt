@@ -1,0 +1,39 @@
+# Core Django and Web Framework
+Django==5.1.4
+asgiref==3.8.1
+sqlparse==0.5.1
+
+# Configuration Management
+python-decouple==3.8
+
+# Development and Filtering
+django-tailwind==3.8.0
+django-browser-reload==1.13.0
+
+# Image Processing
+pillow==11.0.0
+
+# Background Tasks
+celery>=5.3.0
+redis>=4.5.0
+
+# GeoIP and HTTP Requests
+geoip2>=4.6.0
+requests>=2.28.0
+
+# Database (Optional - for PostgreSQL)
+# psycopg2-binary>=2.9.0
+
+# Production Server (Optional)
+# gunicorn>=21.0.0
+
+# Google Services
+PyJWT==2.10.1
+google-api-core==2.21.0
+google-api-python-client==2.151.0
+google-auth==2.36.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.1
+googleapis-common-protos==1.65.0
+proto-plus==1.25.0
+protobuf==5.28.3

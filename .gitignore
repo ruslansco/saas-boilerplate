@@ -1,0 +1,18 @@
+*.log
+*.db
+*.sqlite3
+*.env
+*.env.example
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*venv
+*node_modules
+#*face_images
+*media/profile_pics
+*media/template_files
+*media/template_images
+*media/templates
+*.mmdb
+*.DS_Store
