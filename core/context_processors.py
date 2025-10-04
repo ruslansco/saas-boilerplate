@@ -1,4 +1,5 @@
 from django.contrib.sites.shortcuts import get_current_site
+from django.contrib.sites.models import Site
 from django.conf import settings
 from django.core.cache import cache
 
@@ -9,8 +10,12 @@ def google_analytics_context_processor(request):
     Returns analytics and CAPTCHA keys, and checks if the environment is localhost.
     """
 
-    current_site = get_current_site(request)
-    hostname = current_site.domain
+    try:
+        current_site = get_current_site(request)
+        hostname = current_site.domain
+    except Site.DoesNotExist:
+        # Fallback to request host if no site exists
+        hostname = request.get_host()
     
     # Define localhost identifiers and production domains
     localhost_hosts = ['localhost', '127.0.0.1', '::1']

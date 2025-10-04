@@ -17,8 +17,50 @@ import logging
 from .models import User, IPAddress
 from .tasks import detect_location_by_ip
 
+logger = logging.getLogger(__name__)
+
+# Import email service functions
+try:
+    from communications.service import (
+        send_welcome_email,
+        send_project_created_email,
+        send_project_submitted_email,
+        send_security_alert,
+        email_service
+    )
+    EMAIL_SERVICE_AVAILABLE = True
+except ImportError:
+    EMAIL_SERVICE_AVAILABLE = False
+    logger = logging.getLogger(__name__)
+    logger.warning("Email service not available - emails will not be sent")
+
+logger = logging.getLogger(__name__)
+
 # Define custom signals
 user_signed_in = Signal()
+
+@receiver(post_save, sender=User)
+def user_post_save_handler(sender, instance, created, **kwargs):
+    """Handle user creation and updates"""
+    if created:
+        # Send welcome email to new users
+        if EMAIL_SERVICE_AVAILABLE:
+            try:
+                send_welcome_email(instance)
+                logger.info(f"Welcome email sent to new user: {instance.email}")
+            except Exception as e:
+                logger.error(f"Failed to send welcome email to {instance.email}: {str(e)}")
+                # Create a notification as fallback if email fails
+                try:
+                    instance.create_notification(
+                        'system',
+                        'Welcome to App Name',
+                        'Welcome to App Name! Your account has been successfully created. Start exploring our platform.',
+                        link="/dashboard/"
+                    )
+                except Exception as notification_error:
+                    logger.error(f"Failed to create welcome notification: {str(notification_error)}")
+
 
 @receiver(user_logged_in, sender=get_user_model())
 def log_user_ip(sender, user, request, **kwargs):
@@ -31,9 +73,25 @@ def log_user_ip(sender, user, request, **kwargs):
         ip_record = IPAddress.objects.filter(user=user, ip_address=ip_address).order_by('-created_date').first()
         
         if not ip_record:
-            # Asynchronous IP detection
-            result = detect_location_by_ip.delay(str(ip_address))
-            location = result.get(timeout=2) if result.ready() else {}  # Brief wait, fallback to empty dict
+            location = {}
+            
+            # Try to use Celery for asynchronous IP detection
+            try:
+                result = detect_location_by_ip.delay(str(ip_address))
+                location = result.get(timeout=2) if result.ready() else {}
+            except Exception as celery_error:
+                # Fallback: Try synchronous location detection if Celery fails
+                logger.warning(f"Celery unavailable for IP detection: {str(celery_error)}")
+                try:
+                    # Import the synchronous function from tasks
+                    from .tasks import _detect_location_by_ip_core
+                    # Call the core function directly (synchronously)
+                    location = _detect_location_by_ip_core(str(ip_address)) or {}
+                except Exception as sync_error:
+                    logger.warning(f"Synchronous IP detection also failed: {str(sync_error)}")
+                    location = {}
+            
+            # Create IP record with location data (if available)
             ip_record = IPAddress.objects.create(
                 user=user,
                 ip_address=ip_address,
@@ -49,20 +107,11 @@ def log_user_ip(sender, user, request, **kwargs):
                 longitude=float(location.get('longitude', 0.0)) if location.get('longitude') else None,
             )
 
-            # Create notification for new location sign-in
-            if ip_record.city and ip_record.country:  # Only notify if location data exists
-                user.create_notification(
-                    'security',
-                    'New Sign-in Location',
-                    f"New sign-in detected from {ip_record.city}, {ip_record.country}. If this wasn't you, secure your account immediately.",
-                    link="/security/"
-                )
-
         # Update user's last activity
         user.update_activity()
         
     except Exception as e:
-        print(f"Error in log_user_ip: {str(e)}")
+        logger.error(f"Error in log_user_ip: {str(e)}")
 
 
 @receiver(user_login_failed)

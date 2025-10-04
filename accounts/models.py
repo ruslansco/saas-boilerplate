@@ -8,7 +8,7 @@ import uuid
 import os
 import requests
 from urllib.parse import urlparse
-
+from core.models import TimestampAbstract
 from .choices import (
     COUNTRY_CHOICES, STATE_CHOICES, OCCUPATION_CHOICES, JOB_CHOICES,
     PREFERRED_CONTACT_CHOICES
@@ -39,16 +39,6 @@ class UserManager(BaseUserManager):
 def get_profile_image_upload_path(instance, filename):
     now = timezone.now()
     return f'user_images/{instance.username}/{now.year}/{now.month:02d}/{filename}'
-
-
-# --- Abstract Base Model ---
-class TimestampAbstract(models.Model):
-    created_date = models.DateTimeField(auto_now_add=True, help_text="Date and time when the record was created.")
-    updated_date = models.DateTimeField(auto_now=True, help_text="Date and time when the record was last updated.")
-
-    class Meta:
-        abstract = True
-        
 
 # --- User & Authentication Models ---
 class User(AbstractUser, TimestampAbstract):

@@ -6,10 +6,12 @@ from django.conf import settings
 # Set default Django settings
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'conf.settings')
 
-app = Celery('core')
+app = Celery('saas-boilerplate')
+
+# Use string format for broker connection
+app.config_from_object('django.conf:settings', namespace='CELERY')
 
 # Load task modules from all registered Django apps.
-app.config_from_object('django.conf:settings', namespace='CELERY')
 app.autodiscover_tasks()
 
 """ 

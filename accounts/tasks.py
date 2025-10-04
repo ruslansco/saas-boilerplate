@@ -12,11 +12,10 @@ import os
 logger = logging.getLogger(__name__)
 
 ################### GeoLite2-City Location Detection ##################### 
-@shared_task
-def detect_location_by_ip(ip_address):
+
+def _detect_location_by_ip_core(ip_address):
     """
-    Detect location by IP address using Django's built-in GeoIP2.
-    Returns location data or None if detection fails.
+    Core logic for IP location detection that can be called synchronously or asynchronously.
     """
     # Skip location detection for localhost/local IPs
     if ip_address in ['127.0.0.1', '::1', 'localhost'] or ip_address.startswith('192.168.') or ip_address.startswith('10.'):
@@ -60,6 +59,14 @@ def detect_location_by_ip(ip_address):
     except Exception as e:
         logger.error(f"Error detecting location for IP {ip_address}: {str(e)}")
         return None
+
+@shared_task
+def detect_location_by_ip(ip_address):
+    """
+    Celery task wrapper for IP location detection.
+    Returns location data or None if detection fails.
+    """
+    return _detect_location_by_ip_core(ip_address)
 
 
 ################### Alternative: Simple API-based Location Detection ##################### 

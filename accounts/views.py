@@ -2,12 +2,14 @@
 from django import forms
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sites.shortcuts import get_current_site
 from django.core.cache import cache
 from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.utils import timezone
+from django.utils.http import urlsafe_base64_decode
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
@@ -24,7 +26,10 @@ import logging
 from .models import User
 from .services import GoogleRawLoginCredentials, GoogleRawLoginFlowService
 from .utils import get_client_ip, generate_username, generate_user_token, generate_user_uid
-from .forms import SignUpForm, SignInForm, PasswordResetForm, HeaderSignInForm
+from .forms import (
+    EditUserForm, SignUpForm, SignInForm, PasswordResetForm, HeaderSignInForm, 
+    UserProfileImageForm, UserSocialMediaForm, UserUsernameForm, PasswordResetNewPasswordForm
+)
 from .signals import user_signed_in
 
 logger = logging.getLogger(__name__)
@@ -473,7 +478,7 @@ def header_signin(request):
         return JsonResponse({
             'success': False,
             'error': 'You are already signed in',
-            'redirect_url': reverse('core:dashboard')
+            'redirect_url': reverse('core:index')
         })
     
     form = HeaderSignInForm(request.POST)
@@ -523,3 +528,267 @@ def header_signin(request):
             'success': False,
             'error': 'Please correct the following errors: ' + ', '.join(errors)
         })
+        
+        
+################### User Views ##############################
+def view_profile(request, user_uuid=None):
+    if user_uuid:
+        user = get_object_or_404(User, uuid=user_uuid)
+        #user_projects = Project.objects.filter(owner=user).order_by('-created_date')
+    else:
+        user = request.user
+        #user_projects = Project.objects.all().order_by('-created_date')
+
+    # Get subscription information
+    user_subscription = None
+    recent_invoices = []
+    payment_methods = []
+    """ 
+    try:
+        user_subscription = UserSubscription.objects.get(user=user, is_active=True)
+    except UserSubscription.DoesNotExist:
+        user_subscription = None
+    
+    # Get recent invoices (last 5)
+    recent_invoices = SubscriptionInvoice.objects.filter(
+        user=user
+    ).order_by('-created_date')[:5]
+    
+    # Get payment transactions for payment methods info
+    recent_transactions = PaymentTransaction.objects.filter(
+        user=user,
+        status='succeeded'
+    ).order_by('-created_date')[:3]
+    
+    # Get real payment methods from Stripe if user has a customer ID
+    if hasattr(user, 'stripe_customer_id') and user.stripe_customer_id:
+        try:
+            from .invoice_service import InvoiceService
+            invoice_service = InvoiceService()
+            payment_methods = invoice_service.get_customer_payment_methods(user.stripe_customer_id)
+        except Exception as e:
+            print(f"Error fetching payment methods: {e}")
+            payment_methods = []
+    
+    # Fallback to mock data if no Stripe data available but user has subscription
+    if not payment_methods and user_subscription and user_subscription.is_active:
+        payment_methods = [
+            {
+                'last_four': '4242',
+                'brand': 'Visa',
+                'exp_month': '12',
+                'exp_year': '2027',
+                'is_default': True
+            }
+        ]
+    """
+    user_form = EditUserForm(initial={
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'email': user.email,
+        'phone_number': user.phone_number,
+    })
+    user_username_form = UserUsernameForm
+    social_media_form = UserSocialMediaForm(initial={
+        'linkedin_url': user.linkedin_url,
+        'facebook_url': user.facebook_url,
+        'twitter_url': user.twitter_url,
+        'github_url': user.github_url,
+    })
+    
+    return render(request, 'profile.html', {
+        'user': user,
+        'user_form': user_form,
+        'user_username_form': user_username_form,
+        'social_media_form': social_media_form,
+        #'user_projects': user_projects,
+        #'user_subscription': user_subscription,
+        #'recent_invoices': recent_invoices,
+        #'recent_transactions': recent_transactions,
+        #'payment_methods': payment_methods,
+        })
+    
+    
+@require_POST   
+def update_user_profile(request):
+    if request.method == 'POST':
+        user_form = EditUserForm(request.POST, instance=request.user)
+        if user_form.is_valid():
+            # Get changed fields before saving
+            changed_fields = user_form.get_changed_fields()
+            
+            # Save the form
+            user_form.save()
+            
+            # Provide specific feedback
+            if changed_fields:
+                # Convert field names to human-readable format
+                field_names = []
+                for field in changed_fields:
+                    if field == 'first_name':
+                        field_names.append('First Name')
+                    elif field == 'last_name':
+                        field_names.append('Last Name')
+                    elif field == 'phone_number':
+                        field_names.append('Phone Number')
+                    else:
+                        field_names.append(field.replace('_', ' ').title())
+                
+                if len(field_names) == 1:
+                    messages.success(request, f'{field_names[0]} has been updated successfully.')
+                else:
+                    field_list = ', '.join(field_names[:-1]) + f' and {field_names[-1]}'
+                    messages.success(request, f'{field_list} have been updated successfully.')
+            else:
+                messages.info(request, 'No changes were made to your profile.')
+            
+            return redirect('accounts:view_profile')
+        else:
+            messages.error(request, 'Failed to update user profile. Please check the form for errors.')
+    else:
+        user_form = EditUserForm(instance=request.user)
+    return render(request, 'profile.html', {'user_form': user_form})
+
+
+def update_user_password(request, user_uuid, token):
+    try:
+        user = User.objects.get(uuid=user_uuid)
+    except User.DoesNotExist:
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        if request.method == 'POST':
+            new_password_form = PasswordResetNewPasswordForm(request.POST)
+            if new_password_form.is_valid():
+                new_password = new_password_form.cleaned_data['new_password']
+                user.set_password(new_password)  # Set the new password
+                user.save()
+                # Optional: Automatically log the user in after password reset
+                # login(request, user)
+                
+                # Optional: To keep the user’s session active if already logged in
+                # update_session_auth_hash(request, user)
+                messages.success(request, 'Your password has been reset successfully. You can now sign in with your new password.')
+                
+                # Optional: Automatically log the user in after password reset
+                # login(request, user)
+
+                return redirect('gendmv:auth_signin')
+            else:
+                messages.error(request, 'Please correct the errors and try again.')
+        else:
+            new_password_form = PasswordResetNewPasswordForm()
+        return render(request, 'auth/set_password.html', {
+            'new_password_form': new_password_form,
+            'token': token,
+            'user_uuid': user_uuid
+        })
+    else:
+        error_message = 'The reset link is invalid or has expired. Please request a new password reset.'
+        
+        # Handle AJAX requests for invalid tokens
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': False,
+                'message': error_message,
+                'redirect_url': reverse('accounts:auth_recover_account')
+            }, status=400)
+        
+        messages.error(request, error_message)
+        return redirect('accounts:auth_recover_account')
+    
+    
+def update_user_profile_image(request):
+    if request.method == 'POST':
+        user_profile_image_form = UserProfileImageForm(request.POST, request.FILES)
+        if user_profile_image_form.is_valid():
+            request.user.profile_picture = user_profile_image_form.cleaned_data['profile_picture']
+            request.user.save()
+            messages.success(request, 'Profile image updated successfully!')
+            return redirect('accounts:view_profile')
+        else:
+            messages.error(request, 'Failed to upload the image. Please try again.')
+    user_profile_image_form = UserProfileImageForm()
+    return render(request, 'profile.html', {'user_profile_image_form': user_profile_image_form})
+
+
+def update_user_social_media_profile(request):
+    if request.method == 'POST':
+        user_social_media_form = UserSocialMediaForm(request.POST)
+        if user_social_media_form.is_valid():
+            # Extract cleaned data
+            linkedin_url = user_social_media_form.cleaned_data.get('linkedin_url')
+            facebook_url = user_social_media_form.cleaned_data.get('facebook_url')
+            twitter_url = user_social_media_form.cleaned_data.get('twitter_url')
+            github_url = user_social_media_form.cleaned_data.get('github_url')
+
+            # Save the form data
+            request.user.linkedin_url = linkedin_url
+            request.user.facebook_url = facebook_url
+            request.user.twitter_url = twitter_url
+            request.user.github_url = github_url
+            request.user.save()
+            messages.success(request, 'Social media profile has been updated successfully.')
+            return redirect('accounts:view_profile')  # Redirect to a success page
+    else:
+        user_social_media_form = UserSocialMediaForm(initial={
+            'linkedin_url': request.user.linkedin_url if request.user.linkedin_url else 'https://linkedin.com/in/your-username',
+            'facebook_url': request.user.facebook_url if request.user.facebook_url else 'https://facebook.com/your-username',
+            'twitter_url': request.user.twitter_url if request.user.twitter_url else 'https://twitter.com/your-username',
+            'github_url': request.user.github_url if request.user.github_url else 'https://github.com/your-username',
+        })
+        messages.error(request, 'Failed to update social media profile.')
+    return render(request, 'profile.html', {'user_social_media_form': user_social_media_form})
+
+def generate_email_verification(request):
+    """Generate an email verification for the user's email using the token."""
+    # Trigger the email sending asynchronously
+    current_site = get_current_site(request)
+    token = generate_user_token(request.user)
+    uid = generate_user_uid(request.user.uuid)
+    #send_verification_email.delay(request.user.email, request.user.full_name, uid, token, current_site.domain)
+
+    if request.user is not None and default_token_generator.check_token(request.user, token):
+        messages.success(request, 'Please confirm your email by clicking the verification link sent to your inbox.')
+        return redirect('accounts:view_profile') 
+    else:
+        messages.error(request, 'The verification link is invalid or has expired.')
+        return redirect('accounts:auth_signin')
+
+
+def auth_email_verification(request, uidb64, token):
+    """Verify the user's email using the token."""
+    try:
+        uid = urlsafe_base64_decode(uidb64).decode()
+        user = User.objects.get(uuid=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        # If the token is valid, activate the user account
+        user.is_email_verified = True
+        user.save()
+        messages.success(request, 'Your email has been verified successfully.')
+        return redirect('accounts:auth_signin') 
+    else:
+        messages.error(request, 'The verification link is invalid or has expired.')
+        return redirect('accounts:auth_signin')
+    
+
+def auth_password_reset_verification(request, uidb64, token):
+    """Verify the user's password reset link using the token."""
+    try:
+        uid = urlsafe_base64_decode(uidb64).decode()
+        user = User.objects.get(uuid=uid)
+        
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        # If the token is valid, redirect the user to password reset
+        messages.success(request, 'Your email has been verified. Please create a new password.')
+        return redirect('accounts:update_user_password', user_uuid=user.uuid, token=token)
+    else:
+        messages.error(request, 'The verification link is invalid or has expired.')
+        return redirect('accounts:auth_recover_account')
+################### End User Views ##############################
