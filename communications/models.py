@@ -214,3 +214,4 @@ class SupportTicketAttachment(TimestampAbstract):
         managed = True
         verbose_name = 'Support Ticket Attachment'
         verbose_name_plural = 'Support Ticket Attachments'
+

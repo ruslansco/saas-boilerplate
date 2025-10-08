@@ -9,6 +9,21 @@ from conf import settings
 
 logger = logging.getLogger(__name__)
 
+################### EMAIL CONTEXT HELPER #####################
+
+def get_email_context():
+    """
+    Returns context processor variables for email templates.
+    Since email templates don't have access to request context processors,
+    we need to manually add these variables.
+    """
+    return {
+        'APP_NAME': settings.APP_NAME,
+        'APP_DOMAIN': settings.APP_DOMAIN,
+        'APP_TITLE': settings.APP_TITLE,
+        'APP_VERSION': settings.APP_VERSION,
+    }
+
 ################### EMAIL LOGGING HELPER #####################
 
 def log_email_sent(email_type, user_email, user_full_name, subject, status='sent', error_message=None):
@@ -71,14 +86,18 @@ def _send_verification_email_core(user_email, user_full_name, uid, token, domain
         }
 
         # Render the HTML content for the email
-        html_content = render_to_string('emails/verification.html', {
+        context = {
             'user': user_context,
             'user_full_name': user_full_name,
             'verification_url': verification_url,
             'domain': domain,
             'uid': uid,
             'token': token,
-        })
+        }
+        # Add context processor variables
+        context.update(get_email_context())
+        
+        html_content = render_to_string('emails/verification.html', context)
 
         # Use EmailMultiAlternatives for sending HTML email
         email = EmailMultiAlternatives(
@@ -130,7 +149,7 @@ def _send_password_reset_email_core(user_email, user_full_name, uid, token, doma
         }
 
         # Render the HTML content for the email
-        html_content = render_to_string('emails/password_reset.html', {
+        context = {
             'user': user_context,
             'user_full_name': user_full_name,
             'reset_url': reset_url,
@@ -138,7 +157,11 @@ def _send_password_reset_email_core(user_email, user_full_name, uid, token, doma
             'domain': domain,
             'uid': uid,
             'token': token,
-        })
+        }
+        # Add context processor variables
+        context.update(get_email_context())
+        
+        html_content = render_to_string('emails/password_reset.html', context)
 
         # Use EmailMultiAlternatives for sending HTML email
         email = EmailMultiAlternatives(
@@ -183,6 +206,8 @@ def _send_welcome_email_core(user_email, user_full_name, domain):
             'login_url': f'http://{domain}/accounts/signin/',
             'help_url': f'http://{domain}/help/',
         }
+        # Add context processor variables
+        context.update(get_email_context())
         
         # Render email templates
         html_content = render_to_string('emails/welcome.html', context)
@@ -247,6 +272,8 @@ def _send_password_changed_email_core(user_email, user_full_name, domain, ip_add
             'account_security_url': f'http://{domain}/accounts/security/',
             'help_url': f'http://{domain}/help/security/',
         }
+        # Add context processor variables
+        context.update(get_email_context())
         
         # Render email templates
         html_content = render_to_string('emails/password_changed.html', context)
@@ -318,6 +345,8 @@ def _send_new_login_alert_email_core(user_email, user_full_name, domain, ip_addr
             'enable_2fa_url': f'http://{domain}/accounts/security/two-factor/',
             'security_help_url': f'http://{domain}/help/security/',
         }
+        # Add context processor variables
+        context.update(get_email_context())
         
         # Render email templates
         html_content = render_to_string('emails/new_login_alert.html', context)
@@ -392,6 +421,8 @@ def _send_email_changed_email_core(old_email, new_email, user_full_name, domain,
             'enable_2fa_url': f'http://{domain}/accounts/security/two-factor/',
             'help_url': f'http://{domain}/help/',
         }
+        # Add context processor variables
+        context.update(get_email_context())
         
         # Render email templates
         html_content = render_to_string('emails/email_changed.html', context)

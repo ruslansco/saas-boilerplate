@@ -110,10 +110,9 @@ def log_user_ip(sender, user, request, **kwargs):
         if is_new_location and hasattr(request, 'META'):
             try:
                 from communications.tasks import send_new_login_alert_email, _send_new_login_alert_email_core
-                from django.contrib.sites.shortcuts import get_current_site
                 
-                # Get location data for the email
-                current_site = get_current_site(request)
+                # Get domain from settings (more reliable than get_current_site)
+                current_domain = settings.APP_DOMAIN
                 location_data = {
                     'city': ip_record.city if ip_record else location.get('city', 'Unknown'),
                     'region': ip_record.state if ip_record else location.get('state', ''),
@@ -126,7 +125,7 @@ def log_user_ip(sender, user, request, **kwargs):
                     send_new_login_alert_email.delay(
                         user.email, 
                         user.full_name, 
-                        current_site.domain,
+                        current_domain,
                         ip_address,
                         user_agent,
                         location_data,
@@ -139,7 +138,7 @@ def log_user_ip(sender, user, request, **kwargs):
                     _send_new_login_alert_email_core(
                         user.email, 
                         user.full_name, 
-                        current_site.domain,
+                        current_domain,
                         ip_address,
                         user_agent,
                         location_data,

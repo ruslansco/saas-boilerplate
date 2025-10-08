@@ -218,10 +218,11 @@ class GoogleLoginCallbackView(View):
                 
                 # Send welcome email for new Google users
                 current_site = get_current_site(request)
+                current_domain = settings.APP_DOMAIN
                 send_email_with_fallback(
                     send_welcome_email,
                     _send_welcome_email_core,
-                    user.email, user.full_name, current_site.domain
+                    user.email, user.full_name, current_domain
                 )
                 print("Welcome email sent to new user via Google OAuth")
                 
@@ -232,7 +233,7 @@ class GoogleLoginCallbackView(View):
                 send_email_with_fallback(
                     send_verification_email,
                     _send_verification_email_core,
-                    user.email, user.full_name, uid, token, current_site.domain
+                    user.email, user.full_name, uid, token, current_domain
                 )
                 print("Verification/setup email sent to new user via Google OAuth")
                 
@@ -285,6 +286,7 @@ def signup(request):
                 user.save()
                 # Trigger the email sending asynchronously with fallback
                 current_site = get_current_site(request)
+                current_domain = settings.APP_DOMAIN
                 token = generate_user_token(user)
                 uid = generate_user_uid(user.uuid)
                 send_email_with_fallback(
@@ -405,6 +407,7 @@ def password_reset_request(request):
             try:
                 user = User.objects.get(email=email)
                 current_site = get_current_site(request)
+                current_domain = settings.APP_DOMAIN
                 token = generate_user_token(user)
                 uid = generate_user_uid(user.uuid)
                 
@@ -413,7 +416,7 @@ def password_reset_request(request):
                     send_email_with_fallback(
                         send_password_reset_email,
                         _send_password_reset_email_core,
-                        user.email, user.full_name, uid, token, current_site.domain
+                        user.email, user.full_name, uid, token, current_domain
                     )
                     messages.success(request, 'A password reset link has been sent to your email address.')
                     return redirect('accounts:signin')
@@ -570,6 +573,7 @@ def profile_update(request):
             # Send email change notification if email was changed
             if old_email and old_email != request.user.email:
                 current_site = get_current_site(request)
+                current_domain = settings.APP_DOMAIN
                 client_ip = get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', 'Unknown')
                 
@@ -577,7 +581,7 @@ def profile_update(request):
                     send_email_changed_email,
                     _send_email_changed_email_core,
                     old_email, request.user.email, request.user.full_name, 
-                    current_site.domain, client_ip, user_agent, None
+                    current_domain, client_ip, user_agent, None
                 )
             
             # Provide specific feedback
@@ -628,13 +632,14 @@ def password_reset_confirm(request, user_uuid, token):
                                 
                 # Send password changed confirmation email
                 current_site = get_current_site(request)
+                current_domain = settings.APP_DOMAIN
                 client_ip = get_client_ip(request)
                 user_agent = request.META.get('HTTP_USER_AGENT', 'Unknown')
                 
                 send_email_with_fallback(
                     send_password_changed_email,
                     _send_password_changed_email_core,
-                    user.email, user.full_name, current_site.domain, client_ip, user_agent, None
+                    user.email, user.full_name, current_domain, client_ip, user_agent, None
                 )
                 
                 # Optional: To keep the user’s session active if already logged in
@@ -739,13 +744,14 @@ def email_verification_send(request):
     """Generate an email verification for the user's email using the token."""
     # Trigger the email sending asynchronously with fallback
     current_site = get_current_site(request)
+    current_domain = settings.APP_DOMAIN
     token = generate_user_token(request.user)
     uid = generate_user_uid(request.user.uuid)
     
     send_email_with_fallback(
         send_verification_email, 
         _send_verification_email_core,
-        request.user.email, request.user.full_name, uid, token, current_site.domain
+        request.user.email, request.user.full_name, uid, token, current_domain
     )
 
     if request.user is not None and default_token_generator.check_token(request.user, token):

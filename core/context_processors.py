@@ -24,7 +24,7 @@ def google_analytics_context_processor(request):
 
     try:
         current_site = get_current_site(request)
-        hostname = current_site.domain
+        hostname = settings.APP_DOMAIN
     except Site.DoesNotExist:
         # Fallback to request host if no site exists
         hostname = request.get_host()

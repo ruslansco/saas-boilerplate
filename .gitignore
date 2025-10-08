@@ -13,3 +13,12 @@ __pycache__/
 *media/
 *.mmdb
 *.DS_Store
+
+# Testing artifacts
+htmlcov/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/

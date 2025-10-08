@@ -1,0 +1,8 @@
+# Testing Dependencies
+pytest==8.3.3
+pytest-django==4.9.0
+pytest-cov==6.0.0
+pytest-xdist==3.6.1  # Parallel test execution
+pytest-mock==3.14.0  # Mocking support
+factory-boy==3.3.1  # Test data factories
+faker==30.8.2  # Fake data generation

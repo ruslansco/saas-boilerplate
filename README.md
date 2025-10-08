@@ -227,27 +227,60 @@ Automatic emails sent for:
 
 ## Testing
 
-### Run all tests
+### Quick Start
 ```bash
-python manage.py test
+# Install testing dependencies
+pip install -r requirements-dev.txt
+
+# Run all tests
+pytest
+
+# Run with verbose output
+pytest -v
+
+# Run with coverage
+pytest --cov
+
+# Generate HTML coverage report
+pytest --cov --cov-report=html
+# Open htmlcov/index.html in browser
 ```
 
-### Run specific app tests
+### Test Organization
+Tests are organized in `tests/` folders within each app:
+- `accounts/tests/` - Authentication and profile tests
+- `communications/tests/` - Email and notification tests  
+- `core/tests/` - Core functionality tests
+
+### Run Specific Tests
 ```bash
-python manage.py test accounts
-python manage.py test communications
+# Run specific app tests
+pytest accounts/tests/
+pytest communications/tests/
+pytest core/tests/
+
+# Run specific test file
+pytest accounts/tests/test_email_context.py
+
+# Run specific test
+pytest accounts/tests/test_email_context.py::test_get_email_context
+
+# Run tests by marker
+pytest -m unit          # Fast unit tests
+pytest -m integration   # Integration tests
+pytest -m email         # Email-related tests
+pytest -m django_db     # Database tests
+
+# Run tests in parallel (faster)
+pytest -n auto
 ```
 
-### Test logging configuration
-```bash
-python test_logging.py
-```
+### Current Coverage
+- **Total:** 35% code coverage
+- **13 tests** passing
+- **Execution time:** ~1.67s
 
-### Run with coverage
-```bash
-coverage run manage.py test
-coverage report
-```
+For comprehensive testing documentation, see `TESTING.md`
 
 ## Development
 
