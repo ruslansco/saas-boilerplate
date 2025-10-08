@@ -6,7 +6,7 @@ from django.core.cache import cache
 import logging
 
 from .models import User, UserActivityLog, IPAddress
-from .tasks import detect_location_by_ip  # Import the location detection utility
+from .tasks import detect_location_by_ip, _detect_location_by_ip_core  # Import the location detection utility
 logger = logging.getLogger(__name__)
 
 class UpdateLastActivityMiddleware:
@@ -57,9 +57,21 @@ class UserActivityLogMiddleware(MiddlewareMixin):
             # Check for existing IPAddress record to avoid duplicates
             ip_info = IPAddress.objects.filter(user=user, ip_address=ip_address).order_by('-created_date').first()
             if not ip_info:
-                # Asynchronous IP detection with Celery
-                result = detect_location_by_ip.delay(ip_address)  # Returns a task ID
-                location = result.get(timeout=2) if result.ready() else {}  # Wait briefly, fallback to empty dict
+                location = {}
+                
+                # Try to use Celery for asynchronous IP detection
+                try:
+                    result = detect_location_by_ip.delay(ip_address)
+                    location = result.get(timeout=2) if result.ready() else {}
+                except Exception as celery_error:
+                    # Fallback: Try synchronous location detection if Celery fails
+                    logger.warning(f"Celery unavailable for IP detection in middleware: {str(celery_error)}")
+                    try:
+                        # Call the core function directly (synchronously)
+                        location = _detect_location_by_ip_core(ip_address) or {}
+                    except Exception as sync_error:
+                        logger.warning(f"Synchronous IP detection also failed in middleware: {str(sync_error)}")
+                        location = {}
                 ip_info = IPAddress.objects.create(
                     user=user,
                     ip_address=ip_address,

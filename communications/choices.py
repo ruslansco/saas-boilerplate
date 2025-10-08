@@ -16,10 +16,26 @@ EMAIL_TYPE_CHOICES = [
     ('welcome', 'Welcome Email'),
     ('email_verification', 'Email Verification'),
     ('password_reset', 'Password Reset'),
+    ('password_changed', 'Password Changed'),
+    ('email_changed', 'Email Changed'),
+    ('new_login_alert', 'New Login Alert'),
+    
+    # Team-related emails
+    ('team_invitation', 'Team Invitation'),
+    ('team_invitation_accepted', 'Team Invitation Accepted'),
+    ('team_invitation_declined', 'Team Invitation Declined'),
+    ('team_member_added', 'Team Member Added'),
+    ('team_member_removed', 'Team Member Removed'),
+    ('team_role_changed', 'Team Role Changed'),
+    ('team_created', 'Team Created'),
+    
+    # Project notifications
     ('project_notification', 'Project Notification'),
     ('project_created', 'Project Created'),
     ('project_submitted', 'Project Submitted'),
     ('project_completed', 'Project Completed'),
+    
+    # General
     ('contact_response', 'Contact Response'),
     ('newsletter', 'Newsletter'),
     ('security_alert', 'Security Alert'),

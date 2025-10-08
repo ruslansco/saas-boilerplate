@@ -1,0 +1,71 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}Welcome to {{ APP_NAME }} - Let's Get Started!{% endblock %}
+
+{% block content %}
+<h1>🚀 Welcome to {{ APP_NAME }}!</h1>
+
+<p>Hi {{ user.first_name }},</p>
+
+<p>Welcome to {{ APP_NAME }}! We're thrilled to have you join our community of professionals focused on growth and development.</p>
+
+<div class="alert alert-info">
+    <strong>Your Account:</strong><br>
+    Name: {{ user.first_name }} {{ user.last_name }}<br>
+    Email: {{ user.email }}<br>
+    Account Created: {{ user.date_joined|date:"F j, Y g:i A" }}
+</div>
+
+<h2>🎯 What's Next?</h2>
+
+<p>Your account has been successfully created and you're ready to get started! Here are some recommended next steps:</p>
+
+<ul style="color: #475569; margin: 20px 0; padding-left: 20px;">
+    <li><strong>Complete Your Profile:</strong> Add more details to personalize your experience</li>
+    <li><strong>Explore Features:</strong> Discover all the tools available to help you grow</li>
+    <li><strong>Connect with Community:</strong> Join discussions and share your experiences</li>
+    <li><strong>Set Your Goals:</strong> Define what you want to achieve with {{ APP_NAME }}</li>
+</ul>
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{{ login_url }}" class="button" style="font-size: 18px; padding: 20px 40px;">
+        🚀 Get Started Now
+    </a>
+</div>
+
+<div class="divider"></div>
+
+<h2>💡 Pro Tips for Success</h2>
+
+<div class="alert alert-info">
+    <strong>Quick Start Guide:</strong>
+    <ol style="margin: 10px 0; padding-left: 20px;">
+        <li>Verify your email address (if you haven't already)</li>
+        <li>Complete your profile setup</li>
+        <li>Explore the dashboard and available features</li>
+        <li>Connect with other professionals in your field</li>
+    </ol>
+</div>
+
+<h2>🆘 Need Help?</h2>
+
+<p>Our support team is here to help you succeed. Whether you have questions about features, need technical assistance, or want guidance on best practices, we're just a message away.</p>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="mailto:support@{{ APP_DOMAIN }}" class="button button-secondary">
+        Contact Support
+    </a>
+    <a href="{{ help_url }}" class="button button-secondary" style="margin-left: 10px;">
+        Browse Help Center
+    </a>
+</div>
+
+<p>We're excited to be part of your professional journey and can't wait to see what you'll achieve with {{ APP_NAME }}!</p>
+
+<p style="margin-top: 30px;">
+    Best regards,<br>
+    <strong>The {{ APP_NAME }} Team</strong><br>
+    <em>Your Partners in Professional Growth</em>
+</p>
+{% endblock %}

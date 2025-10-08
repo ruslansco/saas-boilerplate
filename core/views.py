@@ -1,12 +1,12 @@
 from django.shortcuts import redirect, render
-from accounts.views import header_signin
+from accounts.views import signin_header
 
 
 # Create your views here.
 def index(request):
     if request.method == 'POST':
-        # Redirect POST requests to the dedicated header_signin endpoint
-        return header_signin(request)
+        # Redirect POST requests to the dedicated signin_header endpoint
+        return signin_header(request)
     else:
         # Check if user is authenticated
         if request.user.is_authenticated:

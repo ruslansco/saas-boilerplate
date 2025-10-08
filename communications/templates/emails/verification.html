@@ -1,0 +1,64 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}Verify Your Email Address - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<h1>Verify Your Email Address</h1>
+
+<p>Hi {{ user.first_name }},</p>
+
+<p>Thanks for signing up for {{ APP_NAME }}! To complete your account setup and ensure the security of your account, please verify your email address by clicking the button below.</p>
+
+<div class="alert alert-info">
+    <strong>Account Details:</strong><br>
+    Name: {{ user.first_name }} {{ user.last_name }}<br>
+    Email: {{ user.email }}<br>
+    Registration Date: {{ user.date_joined|date:"F j, Y g:i A" }}
+</div>
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{{ verification_url }}" class="button" style="font-size: 18px; padding: 20px 40px;">
+        ✅ Verify Email Address
+    </a>
+</div>
+
+<div class="alert alert-warning">
+    <strong>⚠️ Important:</strong> This verification link will expire in 24 hours for security reasons. If you don't verify your email within this time, you'll need to request a new verification link.
+</div>
+
+<h2>Why do we need to verify your email?</h2>
+
+<ul style="color: #475569; margin: 20px 0; padding-left: 20px;">
+    <li><strong>Account Security:</strong> Confirms that you own this email address</li>
+    <li><strong>Communication:</strong> Ensures you receive important updates and notifications</li>
+    <li><strong>Password Recovery:</strong> Enables secure password reset functionality</li>
+    <li><strong>Service Access:</strong> Unlocks full access to all our features</li>
+</ul>
+
+<div class="divider"></div>
+
+<h2>Didn't sign up for {{ APP_NAME }}?</h2>
+
+<p>If you received this email but didn't sign up for a {{ APP_NAME }} account, you can safely ignore this message. No account has been created with your email address.</p>
+
+<div class="alert alert-danger">
+    <strong>Security Notice:</strong> If you believe someone is trying to use your email address without permission, please contact our security team immediately at <a href="mailto:security@{{ APP_DOMAIN }}" style="color: #991b1b;">security@{{ APP_DOMAIN }}</a>.
+</div>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="mailto:support@{{ APP_DOMAIN }}" class="button button-secondary">
+        Contact Support
+    </a>
+</div>
+
+<p>Thank you for choosing {{ APP_NAME }} for your professional development needs!</p>
+
+<p style="margin-top: 30px;">
+    Best regards,<br>
+    <strong>The {{ APP_NAME }} Team</strong><br>
+    <em>Professional Development Services</em>
+</p>
+{% endblock %}
+
+{% block unsubscribe_url %}{% url 'communications:email_unsubscribe' %}?email={{ user.email }}&type=marketing{% endblock %}

@@ -6,7 +6,7 @@
 <head>
     <meta charset='utf-8'>
     <meta http-equiv='X-UA-Compatible' content='IE=edge'>
-    <title>App Name - Multipurpose Tailwind Template</title>
+    <title>{{ APP_NAME }} - {{ APP_TITLE }}</title>
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.png' %}" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +19,16 @@
 
     <script src="{% static 'assets/js/perfect-scrollbar.min.js' %}"></script>
     <script defer src="{% static 'assets/js/popper.min.js' %}"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J80XRRJSRK"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-J80XRRJSRK');
+    </script>
+
     <!-- Include reCAPTCHA script -->
      <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
@@ -83,9 +93,9 @@
     document.addEventListener("alpine:init", () => {
         // Enhanced Global Captcha Management System
         Alpine.data('captcha', () => ({
-            isLocalHost: '{{ is_localhost }}',
-            isProduction: '{{ is_production }}',
-            captchaRequired: '{% if captcha_required %}true{% else %}false{% endif %}',
+            isLocalHost: '{{ is_localhost|yesno:"true,false" }}',
+            isProduction: '{{ is_production|yesno:"true,false" }}',
+            captchaRequired: '{{ captcha_required|yesno:"true,false" }}',
             showCaptcha: false,
             captchaVerified: false,
             captchaLoaded: false,
@@ -98,8 +108,6 @@
             lastAttemptTime: null,
             
             init() {
-                console.log('Enhanced Captcha System Initialized');
-                console.log('Backend captcha required:', this.captchaRequired);
                 this.initializeSecurityTracking();
                 this.determineCaptchaVisibility();
                 this.setupThemeWatcher();
@@ -128,12 +136,12 @@
                 const currentPage = window.location.pathname;
                 
                 // Skip captcha on localhost unless explicitly required by backend
-                if (this.isLocalHost === 'True') {
-                    console.log('Running on localhost - skipping captcha by default');
+                if (this.isLocalHost === true || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
                     this.captchaVerified = true;
+                    this.showCaptcha = false;
                     
                     // Only show if backend explicitly requires it or testing
-                    if (this.captchaRequired || localStorage.getItem('test_captcha') === 'true') {
+                    if (this.captchaRequired === true || localStorage.getItem('test_captcha') === 'true') {
                         this.showCaptcha = true;
                         this.captchaVerified = false;
                     }
@@ -271,7 +279,17 @@
             
             // Get form validation status including captcha
             get isSecurityValid() {
-                if (!this.showCaptcha) return true;
+                // If we're on localhost and captcha is not explicitly required, always allow
+                if (this.isLocalHost === true && !this.showCaptcha) {
+                    return true;
+                }
+                
+                // If captcha is not shown, allow form submission
+                if (!this.showCaptcha) {
+                    return true;
+                }
+                
+                // If captcha is shown, require verification
                 return this.captchaVerified && !this.captchaError;
             }
         }));

@@ -10,9 +10,6 @@ __pycache__/
 *venv
 *node_modules
 #*face_images
-*media/profile_pics
-*media/template_files
-*media/template_images
-*media/templates
+*media/
 *.mmdb
 *.DS_Store

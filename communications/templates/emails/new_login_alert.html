@@ -1,0 +1,131 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}New Login Detected - Security Alert{% endblock %}
+
+{% block content %}
+<h1>🚨 New Login Detected</h1>
+
+<p>Hi {{ user.first_name }},</p>
+
+<p>We detected a new login to your {{ APP_NAME }} account from a location or device we haven't seen before.</p>
+
+<div class="alert alert-warning">
+    <strong>🔍 Login Details</strong><br>
+    Account: {{ user.email }}<br>
+    Login Time: {{ login_time|date:"F j, Y g:i A T" }}<br>
+    {% if location %}Location: {{ location.city }}, {{ location.country }}{% endif %}<br>
+    {% if ip_address %}IP Address: {{ ip_address }}{% endif %}
+</div>
+
+<h2>📍 Login Information</h2>
+
+<div style="background-color: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 20px 0;">
+    <strong>🗺️ Session Details:</strong><br>
+    <ul style="margin: 10px 0; padding-left: 20px; color: #92400e;">
+        <li><strong>Date & Time:</strong> {{ login_time|date:"F j, Y" }} at {{ login_time|date:"g:i A T" }}</li>
+        {% if location %}
+        <li><strong>Location:</strong> {{ location.city }}, {{ location.region }}, {{ location.country }}</li>
+        <li><strong>Approximate Address:</strong> {{ location.city }}{% if location.region %}, {{ location.region }}{% endif %}</li>
+        {% endif %}
+        {% if ip_address %}
+        <li><strong>IP Address:</strong> {{ ip_address }}</li>
+        {% endif %}
+        {% if user_agent %}
+        <li><strong>Device/Browser:</strong> {{ user_agent|truncatechars:100 }}</li>
+        {% endif %}
+        {% if operating_system %}
+        <li><strong>Operating System:</strong> {{ operating_system }}</li>
+        {% endif %}
+    </ul>
+</div>
+
+<h2>✅ Was This You?</h2>
+
+<p>If you recognize this login activity, you can safely ignore this email. Your account remains secure.</p>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{{ account_activity_url }}" class="button" style="background-color: #059669;">
+        ✅ Yes, This Was Me
+    </a>
+</div>
+
+<div class="divider"></div>
+
+<h2>🚨 Suspicious Activity?</h2>
+
+<div class="alert alert-danger">
+    <strong>⚠️ If this wasn't you, take immediate action:</strong><br>
+    Your account may have been compromised. Secure it now by changing your password and reviewing recent activity.
+</div>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{{ reset_password_url }}" class="button" style="background-color: #dc2626; font-size: 18px; padding: 20px 40px;">
+        🔒 Secure My Account Now
+    </a>
+</div>
+
+<h2>🛡️ Recommended Security Actions</h2>
+
+<div style="background-color: #dbeafe; border: 1px solid #3b82f6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+    <strong>🔐 Immediate Steps:</strong>
+    <ol style="margin: 10px 0; padding-left: 20px; color: #1e40af;">
+        <li>Change your password immediately if this login wasn't you</li>
+        <li>Review recent account activity for other suspicious actions</li>
+        <li>Enable two-factor authentication for added security</li>
+        <li>Check that your recovery email and phone are up to date</li>
+        <li>Sign out of all devices if you suspect unauthorized access</li>
+    </ol>
+</div>
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{{ security_settings_url }}" class="button button-secondary">
+        🔧 Security Settings
+    </a>
+    <a href="{{ activity_log_url }}" class="button button-secondary" style="margin-left: 10px;">
+        📊 View Account Activity
+    </a>
+</div>
+
+<h2>📱 Enhanced Security Options</h2>
+
+<p>Protect your account with these additional security features:</p>
+
+<ul style="color: #475569; margin: 20px 0; padding-left: 20px;">
+    <li><strong>Two-Factor Authentication:</strong> Require a code from your phone to login</li>
+    <li><strong>Login Notifications:</strong> Get alerts for all new login attempts</li>
+    <li><strong>Trusted Devices:</strong> Mark devices you use regularly</li>
+    <li><strong>Session Management:</strong> View and end active sessions remotely</li>
+</ul>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{{ enable_2fa_url }}" class="button" style="background-color: #7c3aed;">
+        📱 Enable Two-Factor Authentication
+    </a>
+</div>
+
+<div class="divider"></div>
+
+<h2>🆘 Need Help?</h2>
+
+<p>If you're concerned about your account security or need assistance, our security team is available 24/7 to help protect your account.</p>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="mailto:security@{{ APP_DOMAIN }}" class="button button-secondary">
+        📧 Contact Security Team
+    </a>
+    <a href="{{ security_help_url }}" class="button button-secondary" style="margin-left: 10px;">
+        📋 Security Help Center
+    </a>
+</div>
+
+<p style="margin-top: 30px; color: #64748b; font-size: 14px;">
+    <strong>Security Alert:</strong> This notification was sent because we detected login activity from a new location. We recommend reviewing this activity even if it was authorized by you.
+</p>
+
+<p style="margin-top: 30px;">
+    Stay secure,<br>
+    <strong>The {{ APP_NAME }} Security Team</strong><br>
+    <em>Monitoring Your Account 24/7</em>
+</p>
+{% endblock %}

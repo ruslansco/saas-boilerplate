@@ -4,6 +4,18 @@ from django.conf import settings
 from django.core.cache import cache
 
 from accounts.utils import get_client_ip
+
+
+def app_context_processor(request):
+    """
+    Returns app name and domain for use in templates.
+    """
+    return {
+        'APP_NAME': settings.APP_NAME,
+        'APP_DOMAIN': settings.APP_DOMAIN,
+        'APP_TITLE': settings.APP_TITLE,
+        'APP_VERSION': settings.APP_VERSION,
+    }
     
 def google_analytics_context_processor(request):
     """
@@ -18,7 +30,7 @@ def google_analytics_context_processor(request):
         hostname = request.get_host()
     
     # Define localhost identifiers and production domains
-    localhost_hosts = ['localhost', '127.0.0.1', '::1']
+    localhost_hosts = ['localhost', 'localhost:8000', '127.0.0.1', '::1']
     is_localhost = hostname in localhost_hosts or hostname.startswith('localhost:')
 
     # Checking against a production domain or environment variable
@@ -31,7 +43,8 @@ def google_analytics_context_processor(request):
     
     # Determine captcha requirements based on current page and security tracking
     captcha_required = False
-    if not settings.DEBUG:
+    # Never show captcha on localhost or in debug mode
+    if not settings.DEBUG and not is_localhost:
         if 'signin' in current_path:
             session_attempts = request.session.get('signin_attempts', 0)
             ip_attempts = cache.get(f'failed_signin_{client_ip}', 0)
@@ -45,7 +58,7 @@ def google_analytics_context_processor(request):
             captcha_required = session_attempts >= 1 or ip_attempts >= 2
     
     return {
-        'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if not settings.DEBUG and settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
+        'google_captcha_site_key': settings.GOOGLE_RECAPTCHA_SITE_KEY if settings.GOOGLE_RECAPTCHA_SITE_KEY else None,
         #'google_maps_site_key': settings.GOOGLE_MAPS_API_KEY,
         'is_localhost': is_localhost,
         'is_production': is_production,

@@ -37,7 +37,7 @@ class GoogleAccessTokens:
 
 
 class GoogleRawLoginFlowService:
-    API_URI = reverse_lazy("accounts:callback-raw")
+    API_URI = reverse_lazy("accounts:google_oauth_callback")
 
     GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/auth"
     GOOGLE_ACCESS_TOKEN_OBTAIN_URL = "https://oauth2.googleapis.com/token"

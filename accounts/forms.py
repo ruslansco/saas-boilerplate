@@ -10,7 +10,9 @@ from django.utils import timezone
 
 import requests
 import re 
-from .models import User
+from .models import (
+    User, UserPreferences
+)
 
 def validate_recaptcha(data, debug=settings.DEBUG):
     if debug:
@@ -38,23 +40,25 @@ class HeaderSignInForm(forms.Form):
         label='Email',
         widget=forms.EmailInput(attrs={
             'id': 'Email',
-            'class': 'form-input',
-            'placeholder': 'Enter Email',
+            'class': 'w-full pl-12 pr-4 py-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition-all duration-200 text-base',
+            'placeholder': 'john.doe@example.com',
             'required': True,
+            'x-ref': 'emailInput',
             'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
-    max_length=50,
+        max_length=50,
     )
     password = forms.CharField(
         label='Password',
         widget=forms.PasswordInput(attrs={
             'id': 'Password',
-            'class': 'form-input',
-            'placeholder': 'Enter Password',
+            'class': 'w-full pl-12 pr-12 py-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white transition-all duration-200 text-base',
+            'placeholder': 'Enter your password',
             'required': True,
+            'x-ref': 'passwordInput',
             'style': 'padding-inline-start: 2.5rem; ltr:rounded-r-none rtl:rounded-l-none placeholder:text-white-dark',
         }),
-    max_length=50,
+        max_length=50,
     )
     def clean(self):
         cleaned_data = super().clean()
@@ -295,12 +299,71 @@ class PasswordResetNewPasswordForm(forms.Form):
     
 
 class EditUserForm(forms.ModelForm):
-    first_name = forms.CharField(label='First Name', min_length=2, max_length=30, required=False, widget=forms.TextInput(attrs={'id': 'userFirstName', 'class': 'form-input', 'placeholder': 'Enter First Name', 'required': ''}))
-    last_name = forms.CharField(label='Last Name', min_length=2, max_length=30, required=False, widget=forms.TextInput(attrs={'id': 'userLastName', 'class': 'form-input', 'placeholder': 'Enter Last Name', 'required': ''}))
-    email = forms.EmailField(label='Email', min_length=5, max_length=50, required=False, widget=forms.EmailInput(attrs={'id': 'userEmail', 'class': 'form-input flex-1', 'placeholder': 'Enter Email', 'required': ''}))
-    username = forms.CharField(label='Username', min_length=3, max_length=50, required=False, widget=forms.TextInput(attrs={'id': 'userUsername', 'class': 'form-input', 'placeholder': '(Enter New Username)', 'required': ''}))
-    phone_number = forms.CharField(label='Phone Number', validators=[RegexValidator(r'^\+?1?\d{9,15}$', 'Enter a valid phone number.')],
-                                required=False, widget=forms.TextInput(attrs={'id': 'UserPhoneNumber', 'class': 'form-input', 'placeholder': '(XXX) XXX-XXXX'}))
+    first_name = forms.CharField(
+        label='First Name',
+        min_length=2,
+        max_length=30,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'id': 'userFirstName',
+            'class': 'mt-2 form-input',
+            'placeholder': 'Enter first name',
+            'autocomplete': 'given-name',
+            'x-bind:disabled': '!editing',
+        }),
+    )
+    last_name = forms.CharField(
+        label='Last Name',
+        min_length=2,
+        max_length=30,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'id': 'userLastName',
+            'class': 'mt-2 form-input',
+            'placeholder': 'Enter last name',
+            'autocomplete': 'family-name',
+            'x-bind:disabled': '!editing',
+        }),
+    )
+    email = forms.EmailField(
+        label='Email',
+        min_length=5,
+        max_length=50,
+        required=False,
+        widget=forms.EmailInput(attrs={
+            'id': 'userEmail',
+            'class': 'mt-2 form-input pr-10',
+            'placeholder': 'Enter email address',
+            'autocomplete': 'email',
+            'x-bind:disabled': '!editing',
+        }),
+    )
+    username = forms.CharField(
+        label='Username',
+        min_length=3,
+        max_length=50,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'id': 'userUsername',
+            'class': 'mt-2 form-input',
+            'placeholder': 'Enter username',
+            'autocomplete': 'username',
+            'x-bind:disabled': '!editing',
+        }),
+    )
+    phone_number = forms.CharField(
+        label='Phone Number',
+        validators=[RegexValidator(r'^\+?1?\d{9,15}$', 'Enter a valid phone number.')],
+        required=False,
+        widget=forms.TextInput(attrs={
+            'id': 'UserPhoneNumber',
+            'class': 'mt-2 form-input',
+            'placeholder': '+1 (555) 123-4567',
+            'autocomplete': 'tel',
+            'inputmode': 'tel',
+            'x-bind:disabled': '!editing',
+        }),
+    )
     role = forms.ModelMultipleChoiceField(
         queryset=Group.objects.all(),
         required=False,
@@ -430,13 +493,46 @@ class EditUserForm(forms.ModelForm):
         return user
 
 class UserSocialMediaForm(forms.Form):
-    linkedin_url = forms.URLField(label='LinkedIn URL', required=False, widget=forms.URLInput(attrs={'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'https://linkedin.com/in/your-username'}))
-    facebook_url = forms.URLField(label='Facebook URL', required=False, widget=forms.URLInput(attrs={'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'https://facebook.com/your-username'}))
-    twitter_url = forms.URLField(label='Twitter URL', required=False, widget=forms.URLInput(attrs={'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'https://twitter.com/your-username'}))
-    github_url = forms.URLField(label='GitHub URL', required=False, widget=forms.URLInput(attrs={'class': 'form-input ltr:rounded-r-none rtl:rounded-l-none', 'placeholder': 'https://github.com/your-username'}))
+    _base_attrs = {
+        'class': 'w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed',
+        'x-bind:disabled': '!editMode',
+        'autocomplete': 'url',
+    }
+
+    linkedin_url = forms.URLField(
+        label='LinkedIn URL',
+        required=False,
+        widget=forms.URLInput(attrs={**_base_attrs, 'placeholder': 'https://linkedin.com/in/username'}),
+    )
+    twitter_url = forms.URLField(
+        label='Twitter / X URL',
+        required=False,
+        widget=forms.URLInput(attrs={**_base_attrs, 'placeholder': 'https://x.com/username'}),
+    )
+    github_url = forms.URLField(
+        label='GitHub URL',
+        required=False,
+        widget=forms.URLInput(attrs={**_base_attrs, 'placeholder': 'https://github.com/username'}),
+    )
+    telegram_url = forms.CharField(
+        label='Telegram Handle',
+        required=False,
+        widget=forms.TextInput(attrs={
+            **_base_attrs,
+            'placeholder': '@username',
+            'autocomplete': 'off',
+            'inputmode': 'text',
+        }),
+    )
+
+    facebook_url = forms.URLField(
+        label='Facebook URL',
+        required=False,
+        widget=forms.URLInput(attrs={**_base_attrs, 'placeholder': 'https://facebook.com/username'}),
+    )
     class Meta:
         model = User
-        fields = ['linkedin_url', 'facebook_url', 'twitter_url', 'github_url']
+        fields = ['linkedin_url', 'facebook_url', 'twitter_url', 'github_url', 'telegram_url']
 
 
 class UserUsernameForm(forms.Form):
@@ -447,12 +543,185 @@ class UserUsernameForm(forms.Form):
         fields = ['username']
         
 class UserProfileImageForm(forms.Form):
-    profile_picture = forms.ImageField(required=True, error_messages={'required': 'Please upload an image.'})
+    """
+    Form for uploading and validating profile images.
+    Includes automatic compression and format validation.
+    """
+    profile_picture = forms.ImageField(
+        required=True, 
+        error_messages={'required': 'Please upload an image.'},
+        widget=forms.FileInput(attrs={
+            'class': 'hidden',
+            'accept': 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+            'id': 'profile_picture'
+        })
+    )
+    
     def clean_profile_picture(self):
+        """
+        Validate and compress uploaded image.
+        Industry standards applied:
+        - Max size: 5MB (before compression)
+        - Allowed formats: JPEG, PNG, WebP
+        - Auto-compression with quality preservation
+        - Dimension limits: 2048x2048 max
+        """
+        from .models import compress_profile_image
+        
         image = self.cleaned_data.get('profile_picture')
-        if image:
-            if not image.content_type in ['image/jpeg', 'image/png', 'image/jpg']:
-                raise forms.ValidationError('File type is not supported. Please upload a JPEG, PNG, or JPG image.')
-            if image.size > 5 * 1024 * 1024:  # 5MB limit
-                raise forms.ValidationError('Image file too large ( > 5MB ).')
-        return image
+        if not image:
+            return image
+        
+        # Validate content type
+        allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']
+        if image.content_type not in allowed_types:
+            raise forms.ValidationError(
+                'Unsupported file format. Please upload JPEG, PNG, or WebP images only.'
+            )
+        
+        # Validate file size (5MB max - before compression)
+        max_size = 5 * 1024 * 1024  # 5MB in bytes
+        if image.size > max_size:
+            raise forms.ValidationError(
+                f'Image file too large. Maximum size is 5MB. '
+                f'Your file is {image.size / (1024*1024):.2f}MB.'
+            )
+        
+        # Compress and optimize image
+        try:
+            compressed_image = compress_profile_image(image)
+            return compressed_image
+        except ValidationError as e:
+            raise forms.ValidationError(str(e))
+        except Exception as e:
+            raise forms.ValidationError(
+                f'Error processing image. Please try a different image. Error: {str(e)}'
+            )
+
+
+class UserPreferencesForm(forms.ModelForm):
+    """Form for user preferences"""
+
+    class Meta:
+        model = UserPreferences
+        fields = [
+            'email_notifications', 'marketing_emails', 'product_updates', 'weekly_digest',
+            'profile_visibility', 'show_email',
+            'theme', 'items_per_page'
+        ]
+        widgets = {
+            'profile_visibility': forms.Select(attrs={'class': 'form-select'}),
+            'theme': forms.Select(attrs={'class': 'form-select'}),
+            'items_per_page': forms.NumberInput(attrs={
+                'class': 'form-input',
+                'min': '10',
+                'max': '100'
+            }),
+        }
+
+    def clean_items_per_page(self):
+        value = self.cleaned_data.get('items_per_page')
+        if value and value not in [10, 25, 50, 100]:
+            raise forms.ValidationError('Please select a valid option for items per page.')
+        return value
+
+
+class ChangePasswordForm(forms.Form):
+    """
+    Form for authenticated users to change their password.
+    Requires current password verification for security.
+    """
+    current_password = forms.CharField(
+        label='Current Password',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Enter your current password',
+            'autocomplete': 'current-password',
+        }),
+        help_text='Enter your current password to verify your identity.'
+    )
+    
+    new_password = forms.CharField(
+        label='New Password',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Enter new password',
+            'autocomplete': 'new-password',
+        }),
+        help_text='Password must be at least 8 characters long and contain a mix of letters, numbers, and special characters.'
+    )
+    
+    confirm_password = forms.CharField(
+        label='Confirm New Password',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-input',
+            'placeholder': 'Re-enter new password',
+            'autocomplete': 'new-password',
+        }),
+        help_text='Re-enter your new password to confirm.'
+    )
+    
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+    
+    def clean_current_password(self):
+        """Verify that the current password is correct"""
+        current_password = self.cleaned_data.get('current_password')
+        
+        if not self.user:
+            raise ValidationError('User not authenticated.')
+        
+        if not self.user.check_password(current_password):
+            raise ValidationError('Current password is incorrect.')
+        
+        return current_password
+    
+    def clean_new_password(self):
+        """Validate the new password using Django's password validators"""
+        new_password = self.cleaned_data.get('new_password')
+        
+        if not new_password:
+            raise ValidationError('New password is required.')
+        
+        # Validate password strength
+        try:
+            validate_password(new_password, user=self.user)
+        except ValidationError as e:
+            raise ValidationError(e.messages)
+        
+        return new_password
+    
+    def clean(self):
+        """Validate that new passwords match and differ from current password"""
+        cleaned_data = super().clean()
+        current_password = cleaned_data.get('current_password')
+        new_password = cleaned_data.get('new_password')
+        confirm_password = cleaned_data.get('confirm_password')
+        
+        # Check if new passwords match
+        if new_password and confirm_password:
+            if new_password != confirm_password:
+                raise ValidationError({
+                    'confirm_password': 'New passwords do not match.'
+                })
+        
+        # Check if new password is different from current password
+        if current_password and new_password:
+            if current_password == new_password:
+                raise ValidationError({
+                    'new_password': 'New password must be different from your current password.'
+                })
+        
+        return cleaned_data
+    
+    def save(self):
+        """Set the new password for the user"""
+        if not self.user:
+            raise ValidationError('User not authenticated.')
+        
+        new_password = self.cleaned_data.get('new_password')
+        self.user.set_password(new_password)
+        self.user.save()
+        
+        return self.user

@@ -3,300 +3,195 @@
 {% block content %}
 
 {% if not user.is_authenticated %}
-<div>
-    <div class="absolute inset-0">
-        <img
-            src="{% static 'assets/images/auth/bg-gradient.png' %}"
-            alt="image"
-            class="h-full w-full object-cover"
-        />
+
+<!-- Modern Password Recovery Interface -->
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 relative overflow-hidden">
+    
+    <!-- Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-indigo-400/20 to-pink-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-400/10 to-pink-400/10 rounded-full blur-3xl"></div>
     </div>
-    <div
-        class="relative flex min-h-screen items-center justify-center bg-[url(../images/auth/map.png)] bg-cover bg-center bg-no-repeat px-4 sm:px-6 lg:px-8 py-6 sm:py-10 dark:bg-[#060818]"
-    >
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object1.png' %}"
-            alt=""
-            class="absolute left-0 top-1/2 h-full max-h-[893px] -translate-y-1/2 hidden lg:block"
-            aria-hidden="true"
-        />
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object2.png' %}"
-            alt=""
-            class="absolute left-24 top-0 h-40 md:left-[30%] hidden md:block"
-            aria-hidden="true"
-        />
-        <img
-            src="{% static 'assets/images/auth/coming-soon-object3.png' %}"
-            alt=""
-            class="absolute right-0 top-0 h-[300px] hidden lg:block"
-            aria-hidden="true"
-        />
-        <img
-            src="{% static 'assets/images/auth/polygon-object.svg' %}"
-            alt=""
-            class="absolute bottom-0 end-[28%] hidden lg:block"
-            aria-hidden="true"
-        />
-        <div
-            class="relative w-full max-w-md sm:max-w-lg lg:max-w-[870px] rounded-lg sm:rounded-xl lg:rounded-2xl bg-[linear-gradient(45deg,#fff9f9_0%,rgba(255,255,255,0)_25%,rgba(255,255,255,0)_75%,_#fff9f9_100%)] p-1.5 sm:p-2 dark:bg-[linear-gradient(52.22deg,#0E1726_0%,rgba(14,23,38,0)_18.66%,rgba(14,23,38,0)_51.04%,rgba(14,23,38,0)_80.07%,#0E1726_100%)]"
-        >
-            <div
-                class="relative flex flex-col justify-center rounded-lg sm:rounded-xl bg-white/80 dark:bg-black/60 backdrop-blur-lg px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-20 min-h-[600px] sm:min-h-[650px] lg:min-h-[758px]"
-            >
-                <div class="mx-auto w-full max-w-sm sm:max-w-md">
-                    <!-- Enhanced Header Section -->
-                    <div class="mb-8 sm:mb-10 text-center">
-                        <!-- Logo/Brand -->
-                        <div class="mb-4 sm:mb-6 inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-primary to-primary/80 rounded-xl sm:rounded-2xl shadow-lg shadow-primary/25">
-                            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" fill="none" stroke="currentColor"/>
-                            </svg>
-                        </div>
-                        
-                        <!-- Welcome Text -->
-                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent mb-2">
-                            Reset your password
-                        </h1>
-                        <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 font-medium">
-                            Enter your email and we'll send you a recovery link
-                        </p>
-                        
-                        <!-- Decorative Element -->
-                        <div class="mt-3 sm:mt-4 flex items-center justify-center space-x-2">
-                            <div class="h-1 w-6 sm:w-8 bg-gradient-to-r from-primary to-primary/50 rounded-full"></div>
-                        </div>
-                    </div>
 
-                    <!-- Enhanced Form Section -->
-                    <div x-data="form" class="space-y-5 sm:space-y-6">
-                        <form class="space-y-5 sm:space-y-6" method="POST" action="{% url 'accounts:auth_recover_account' %}" @submit.prevent="submitForm()" novalidate="novalidate" role="form" aria-label="Password recovery form">
-                            {% csrf_token %}
-                            
-                            <!-- Enhanced Error Display -->
-                            {% if password_reset_form.errors %}
-                                {% for field, errors in password_reset_form.errors.items %}
-                                    {% for error in errors %}
-                                        <div class="relative p-3 sm:p-4 rounded-lg sm:rounded-xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800/50 backdrop-blur-sm animate-shake" role="alert" aria-live="polite">
-                                            <div class="flex items-start">
-                                                <div class="flex-shrink-0">
-                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                                                    </svg>
-                                                </div>
-                                                <div class="ml-2 sm:ml-3 flex-1">
-                                                    <p class="text-xs sm:text-sm font-medium text-red-800 dark:text-red-200">{{error}}</p>
-                                                </div>
-                                                <button type="button" class="ml-auto -mx-1.5 -my-1.5 bg-red-50 text-red-500 rounded-lg focus:ring-2 focus:ring-red-400 p-1.5 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 h-6 w-6 sm:h-8 sm:w-8 transition-colors" aria-label="Dismiss error">
-                                                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    {% endfor %}
-                                {% endfor %}
-                            {% endif %}
+    <!-- Main Container -->
+    <div class="relative flex min-h-screen items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+        <div class="w-full max-w-md space-y-6">
+            
+            <!-- Header Section -->
+            <div class="text-center">
+                <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-600 to-red-700 shadow-lg">
+                    <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 bg-clip-text text-transparent">
+                    Reset Password
+                </h1>
+                <p class="text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+                    Don't worry, we'll help you get back into your account
+                </p>
+            </div>
 
-                            <div x-data="captcha">
-                                <!-- Enhanced Input Fields -->
-                                <div class="space-y-4 sm:space-y-5">
-                                    <!-- Email Field -->
-                                    <div class="my-3">
-                                        <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                            Email Address
-                                            <span class="text-red-500 ml-1" aria-label="required">*</span>
-                                        </label>
-                                        <div class="relative group">
-                                            <!-- Left Icon -->
-                                            <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none z-10">
-                                                <svg class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-focus-within:text-primary transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+            <!-- Main Form Card -->
+            <div class="bg-white/90 backdrop-blur-sm dark:bg-gray-800/90 rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700 p-8">
+                
+                <!-- Form Component -->
+                <form method="POST" action="{% url 'accounts:password_reset_request' %}" x-data="recoverForm" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Enhanced Error Display -->
+                    {% if recover_form.errors %}
+                        <div class="space-y-3 mb-6">
+                            {% for field, errors in recover_form.errors.items %}
+                                {% for error in errors %}
+                                    <div class="relative p-4 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 flex items-start space-x-3 animate-pulse">
+                                        <div class="flex-shrink-0">
+                                            <div class="flex items-center justify-center w-8 h-8 bg-red-500 rounded-full">
+                                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                 </svg>
                                             </div>
-                                            
-                                            <!-- Enhanced Email Input -->
-                                            <input 
-                                                type="email" 
-                                                id="id_email" 
-                                                name="email"
-                                                x-model="userEmail"
-                                                required
-                                                autocomplete="email"
-                                                placeholder="Enter your email address"
-                                                aria-describedby="email-error email-help"
-                                                class="block w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-3 sm:py-4 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg sm:rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-                                                :class="{
-                                                    'border-green-300 dark:border-green-600 focus:ring-green-500': isCustomText('user_email'),
-                                                    'border-red-300 dark:border-red-600 focus:ring-red-500': emailError && userEmail.length > 0
-                                                }"
-                                            />
-                                            
-                                            <!-- Right Icon (Validation) -->
-                                            <div class="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center z-10">
-                                                <template x-if="isCustomText('user_email')">
-                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                </template>
-                                                <template x-if="emailError && userEmail.length > 0">
-                                                    <svg class="h-4 w-4 sm:h-5 sm:w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                                                    </svg>
-                                                </template>
-                                            </div>
                                         </div>
-                                        
-                                        <!-- Email Validation Message -->
-                                        <div x-show="emailError && userEmail.length > 0" x-transition class="mt-1 text-xs sm:text-sm text-red-600 dark:text-red-400" id="email-error" role="alert">
-                                            Please enter a valid email address
+                                        <div class="flex-1">
+                                            <p class="text-sm font-medium text-red-800 dark:text-red-200">{{error}}</p>
                                         </div>
-                                        <div class="mt-1 text-xs text-gray-500 dark:text-gray-400" id="email-help">
-                                            We'll send a password reset link to this email
+                                        <button type="button" class="flex-shrink-0 text-red-400 hover:text-red-600 transition-colors" onclick="this.parentElement.remove()">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Success Message Display -->
+                    {% if messages %}
+                        <div class="space-y-3 mb-6">
+                            {% for message in messages %}
+                                <div class="relative p-4 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 flex items-start space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <div class="flex items-center justify-center w-8 h-8 bg-green-500 rounded-full">
+                                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
                                         </div>
                                     </div>
-                                    
-                                    <!-- Enhanced Captcha Section -->
-                                    <div x-show="showCaptcha" x-transition class="space-y-3 sm:space-y-4">
-                                        <div class="flex justify-center items-center">
-                                            <div class="p-3 sm:p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg sm:rounded-xl border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm">
-                                                <!-- Captcha Container (Always Visible) -->
-                                                <div class="g-recaptcha" 
-                                                     data-sitekey="{{google_captcha_site_key}}" 
-                                                     data-callback="markCaptchaVerified" 
-                                                     data-expired-callback="onCaptchaExpired"
-                                                     data-error-callback="onCaptchaError"
-                                                     :data-theme="captchaTheme">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <!-- Captcha Error Message -->
-                                        <div x-show="captchaError" x-transition class="text-center">
-                                            <p class="text-xs sm:text-sm text-red-600 dark:text-red-400">
-                                                Security verification failed. Please try again.
-                                            </p>
-                                        </div>
-                                        
-                                        <!-- Security Notice -->
-                                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 rounded-lg p-3">
-                                            <div class="flex items-start space-x-2">
-                                                <svg class="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                                </svg>
-                                                <div>
-                                                    <p class="text-xs font-medium text-blue-800 dark:text-blue-200">
-                                                        Security verification required
-                                                    </p>
-                                                    <p class="text-xs text-blue-700 dark:text-blue-300 mt-1">
-                                                        This helps us verify the authenticity of password reset requests.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-green-800 dark:text-green-200">{{ message }}</p>
                                     </div>
                                 </div>
-                                
-                                <!-- Enhanced Submit Button -->
-                                <button
-                                    id="recoverButton"
-                                    type="submit"
-                                    :disabled="isSubmitting || !isFormValid || !isSecurityValid"
-                                    class="group relative w-full flex justify-center items-center py-3 sm:py-4 px-4 sm:px-6 border border-transparent text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl text-white bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                                    :class="{
-                                        'bg-gray-400 from-gray-400 to-gray-500': isSubmitting,
-                                        'animate-pulse': isSubmitting
-                                    }"
-                                    aria-label="Send password recovery email"
-                                >
-                                    <!-- Loading Spinner -->
-                                    <template x-if="isSubmitting">
-                                        <svg class="animate-spin -ml-1 mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                    </template>
-                                    
-                                    <!-- Email Icon (Default) -->
-                                    <template x-if="!isSubmitting">
-                                        <svg class="-ml-1 mr-2 sm:mr-3 h-4 w-4 sm:h-5 sm:w-5 text-white group-hover:text-gray-100 transition-colors duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                        </svg>
-                                    </template>
-                                    
-                                    <span x-text="isSubmitting ? 'Sending...' : 'Send Recovery Email'">Send Recovery Email</span>
-                                </button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Instructions -->
+                    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 mb-6">
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0">
+                                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
                             </div>
-                        </form>
+                            <div class="flex-1">
+                                <h3 class="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">How it works</h3>
+                                <p class="text-sm text-blue-800 dark:text-blue-200">
+                                    Enter your email address and we'll send you a secure link to reset your password. The link will expire in 24 hours for security.
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- What Happens Next Section -->
-                    <div class="mt-8 p-4 sm:p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg sm:rounded-xl border border-blue-200 dark:border-blue-800/50">
-                        <h3 class="text-sm sm:text-base font-semibold text-blue-900 dark:text-blue-200 mb-3 flex items-center">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            What happens next?
-                        </h3>
-                        <ul class="space-y-2 text-xs sm:text-sm text-blue-800 dark:text-blue-300">
-                            <li class="flex items-start">
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-2 mt-0.5 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                </svg>
-                                We'll send a secure password reset link to your email
-                            </li>
-                            <li class="flex items-start">
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-2 mt-0.5 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                </svg>
-                                Click the link to create a new password
-                            </li>
-                            <li class="flex items-start">
-                                <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-2 mt-0.5 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                </svg>
-                                The link expires in 24 hours for security
-                            </li>
-                        </ul>
-                    </div>
+                    <!-- Form Fields -->
+                    <div class="space-y-6">
+                        <!-- Email Field -->
+                        <div>
+                            <label for="id_email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                                Email Address
+                            </label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-gray-400 group-focus-within:text-orange-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                                    </svg>
+                                </div>
+                                <input type="email" 
+                                       id="id_email"
+                                       name="email"
+                                       x-model="email"
+                                       x-ref="emailInput"
+                                       class="w-full pl-10 pr-4 py-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-white transition-all duration-200 text-lg"
+                                       placeholder="Enter your registered email address"
+                                       required>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                We'll send password reset instructions to this email
+                            </p>
+                        </div>
 
-                    <!-- Enhanced Divider -->
-                    <div class="relative my-8">
+                        <!-- Send Reset Link Button -->
+                        <div class="text-center" style="margin: 40px 0;">
+                            <button type="submit" 
+                                    x-bind:disabled="!email || loading"
+                                    x-bind:class="loading ? 'opacity-75 cursor-not-allowed' : ''"
+                                    class="w-full bg-gradient-to-r from-orange-600 to-red-700 text-white font-semibold py-4 px-6 rounded-xl hover:from-orange-700 hover:to-red-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all duration-200 text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none disabled:shadow-none">
+                                <span x-show="!loading" class="flex items-center justify-center space-x-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                    </svg>
+                                    <span>Send Reset Link</span>
+                                </span>
+                                <span x-show="loading" class="flex items-center justify-center space-x-2">
+                                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <span>Sending...</span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Back to Sign In -->
+                <div class="text-center mt-8">
+                    <div class="relative flex justify-center text-sm mb-6">
                         <div class="absolute inset-0 flex items-center">
                             <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
                         </div>
-                        <div class="relative flex justify-center text-sm">
-                            <span class="px-4 bg-white dark:bg-dark text-gray-500 dark:text-gray-400 font-medium">
-                                Remember your password?
-                            </span>
-                        </div>
+                        <span class="relative px-4 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-medium">
+                            Remember your password?
+                        </span>
                     </div>
 
-                    <!-- Enhanced Footer Section -->
-                    <div class="text-center space-y-4">
-                        <!-- Authentication Links -->
-                        <div class="flex flex-wrap justify-center items-center gap-4 text-sm">
-                            <a href="{% url 'accounts:auth_signin' %}" 
-                               class="font-semibold text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
-                                Back to Sign In
-                            </a>
-                            <span class="text-gray-300 dark:text-gray-600">•</span>
-                            <a href="{% url 'accounts:auth_signup' %}" 
-                               class="font-semibold text-primary hover:text-primary-dark transition-colors duration-200 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded">
-                                Create Account
-                            </a>
-                        </div>
+                    <div class="flex flex-wrap justify-center items-center gap-4 text-sm">
+                        <a href="{% url 'accounts:signin' %}" class="inline-flex items-center space-x-2 text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300 font-medium transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            <span>Back to Sign In</span>
+                        </a>
+                        <span class="text-gray-300 dark:text-gray-600">•</span>
+                        <a href="{% url 'accounts:signup' %}" class="inline-flex items-center space-x-2 text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300 font-medium transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span>Create Account</span>
+                        </a>
+                    </div>
+                </div>
 
-                        <!-- Copyright -->
-                        <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <p class="text-xs text-gray-500 dark:text-gray-400">
-                                © <span id="footer-year">2025</span>
-                                <span class="font-semibold text-gray-800 dark:text-gray-200">
-                                    App Name.
-                                </span>
-                                All rights reserved.
-                            </p>
-                        </div>
+                <!-- Help Section -->
+                <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="text-center">
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                            Still having trouble?
+                        </p>
+                        <a href="#" class="text-sm text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300 font-medium transition-colors">
+                            Contact our support team
+                        </a>
                     </div>
                 </div>
             </div>
@@ -305,153 +200,25 @@
 </div>
 
 <script>
-    document.addEventListener("alpine:init", () => {
-        // Enhanced Form Management
-        Alpine.data('form', () => ({
-            userEmail: '',
-            isSubmitting: false,
-
-            // Computed Properties
-            get isFormValid() {
-                return this.isCustomText('user_email');
-            },
-
-            get emailError() {
-                if (this.userEmail.length === 0) return false;
-                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                return !emailPattern.test(this.userEmail);
-            },
-
-            // Get security validation status from captcha component
-            get isSecurityValid() {
-                // Find the captcha component on the page
-                const captchaElement = document.querySelector('[x-data*="captcha"]');
-                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0]) {
-                    return captchaElement._x_dataStack[0].isSecurityValid;
-                }
-                // Fallback - if no captcha component found, assume valid
-                return true;
-            },
-
-            // Validation Methods
-            isCustomText(value) {
-                if (value === 'user_email') {
-                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    return this.userEmail.length > 0 && emailPattern.test(this.userEmail);
-                }
-                return false;
-            },
-
-            validateEmail(email) {
-                const regexp = /^[\w.%+-]+@[\w.-]+\.[\w]{2,6}$/;
-                return regexp.test(email);
-            },
-
-            // Enhanced Form Submission
-            async submitForm() {
-                if (this.isSubmitting) return;
-                
-                this.isSubmitting = true;
-                
-                try {
-                    // Additional client-side validation
-                    if (!this.isFormValid) {
-                        throw new Error('Please enter a valid email address.');
-                    }
-                    
-                    // Check captcha if required
-                    if (!this.isSecurityValid) {
-                        throw new Error('Please complete the security verification.');
-                    }
-                    
-                    // Submit the actual form to Django backend
-                    const form = document.querySelector('form');
-                    const formData = new FormData(form);
-                    
-                    const response = await fetch(form.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    });
-                    
-                    if (response.ok) {
-                        // If AJAX request succeeds, redirect or handle success
-                        const responseText = await response.text();
-                        if (response.redirected || responseText.includes('success')) {
-                            window.location.href = response.url || '/auth/signin/';
-                        } else {
-                            // If no redirect, submit the form traditionally
-                            form.submit();
-                        }
-                    } else {
-                        // If AJAX fails, fall back to traditional form submission
-                        form.submit();
-                    }
-                } catch (error) {
-                    console.error('Form submission error:', error);
-                    this.isSubmitting = false;
-                    
-                    // Track failed attempt for security
-                    this.trackFailedAttempt();
-                    
-                    // Show error notification
-                    alert(error.message || 'An error occurred while sending the recovery email. Please try again.');
-                }
-            },
-
-            // Track failed attempt by calling captcha component method
-            trackFailedAttempt() {
-                const captchaElement = document.querySelector('[x-data*="captcha"]');
-                if (captchaElement && captchaElement._x_dataStack && captchaElement._x_dataStack[0] && captchaElement._x_dataStack[0].trackFailedAttempt) {
-                    captchaElement._x_dataStack[0].trackFailedAttempt();
-                }
-            }
-        }));
-    });
-
-    // Enhanced Form Focus Management
-    document.addEventListener('DOMContentLoaded', function() {
-        // Auto-focus first input on page load
-        const firstInput = document.querySelector('input[type="email"]');
-        if (firstInput) {
-            firstInput.focus();
-        }
-
-        // Enhanced keyboard navigation
-        document.addEventListener('keydown', function(e) {
-            // Submit form on Ctrl/Cmd + Enter
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                const submitButton = document.querySelector('button[type="submit"]');
-                if (submitButton && !submitButton.disabled) {
-                    submitButton.click();
-                }
-            }
-        });
-
-        // Update footer year dynamically
-        const footerYear = document.getElementById('footer-year');
-        if (footerYear) {
-            footerYear.textContent = new Date().getFullYear();
-        }
-    });
-
-    // Add CSS animations for enhanced UX
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
-            20%, 40%, 60%, 80% { transform: translateX(2px); }
-        }
+document.addEventListener('alpine:init', () => {
+    Alpine.data('recoverForm', () => ({
+        email: '',
+        loading: false,
         
-        .animate-shake {
-            animation: shake 0.5s ease-in-out;
+        init() {
+            // Auto-focus email input
+            this.$nextTick(() => {
+                this.$refs.emailInput?.focus();
+            });
         }
-    `;
-    document.head.appendChild(style);
+    }));
+});
 </script>
 
+{% else %}
+    <script>
+        window.location.href = "{% url 'core:index' %}";
+    </script>
 {% endif %}
-{%  endblock %}
+
+{% endblock %}

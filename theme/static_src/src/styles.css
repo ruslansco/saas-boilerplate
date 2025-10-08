@@ -12,11 +12,11 @@
     }
 
     body {
-        @apply bg-[#fafafa] font-nunito;
+        @apply bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 font-nunito;
     }
 
     body.dark {
-        @apply bg-[#060818];
+        @apply bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950;
     }
 
     /* Panel */

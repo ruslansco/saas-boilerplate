@@ -34,6 +34,12 @@ INTERNAL_IPS = config('INTERNAL_IPS', default='').split(',')
 ENVIRONMENT = config('ENVIRONMENT', default='development')
 IS_DEVELOPMENT = ENVIRONMENT == 'development' or DEBUG
 
+# App configuration
+APP_NAME = config('APP_NAME', default='App Name')
+APP_DOMAIN = config('APP_DOMAIN', default='appname.com')
+APP_TITLE = config('APP_TITLE', default='App Name - Django Tailwind SAAS Boilerplate')
+APP_VERSION = config('APP_VERSION', default='1.0.0')
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -77,7 +83,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                # Custom Context Processor
+                # Custom Context Processors
+                'core.context_processors.app_context_processor',
                 'core.context_processors.google_analytics_context_processor',
                 'accounts.context_processors.header_form_context_processor',
             ],
@@ -151,6 +158,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Sites framework
 SITE_ID = 1
+SITE_DOMAIN = config('SITE_DOMAIN', default='localhost:8000')
 
 TAILWIND_APP_NAME = 'theme'
 TAILWIND_CSS_PATH = 'assets/css/styles.css'
@@ -170,13 +178,29 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
 
+# Connection settings to handle connection issues
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_BROKER_CONNECTION_RETRY = True
+CELERY_BROKER_CONNECTION_MAX_RETRIES = 10
+CELERY_RESULT_BACKEND_CONNECTION_RETRY_ON_STARTUP = True
+
+# Connection pool settings
+CELERY_REDIS_MAX_CONNECTIONS = 20
+CELERY_BROKER_POOL_LIMIT = 10
+
+# Task execution settings
+CELERY_TASK_ALWAYS_EAGER = False  # Set to True to run tasks synchronously during development
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+
 # Worker configuration 
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_WORKER_LOG_FORMAT = '[%(asctime)s: %(levelname)s/%(processName)s] %(message)s'
 CELERY_TASK_LOG_FORMAT = '[%(asctime)s: %(levelname)s/%(processName)s][%(task_name)s(%(task_id)s)] %(message)s'
 
-# Set a default hostname for development
-CELERY_WORKER_NAME = 'saas-worker@localhost'
+# Set a unique hostname for development with timestamp
+import time
+CELERY_WORKER_NAME = f'saas-worker-{int(time.time())}@localhost'
 
 # Email backend configuration
 EMAIL_HOST = 'mail.smtp2go.com'
@@ -186,7 +210,8 @@ EMAIL_PORT = 2525
 EMAIL_USE_TLS = True
 
 # Default 'from' email for your application
-DEFAULT_FROM_EMAIL = "Do-Not-Reply <no-reply@app_name.com>"
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Do-Not-Reply <no-reply@appname.com>')
+DEFAULT_FROM_NAME = config('DEFAULT_FROM_NAME', default='App Name')
 
 # GeoIP2 Configuration
 if not DEBUG:
@@ -230,51 +255,123 @@ if not DEBUG:
 # Create logs directory if it doesn't exist
 (BASE_DIR / 'logs').mkdir(exist_ok=True)
 
-# Base logging handlers
-logging_handlers = {
-    'console': {
-        'level': 'DEBUG' if DEBUG else 'INFO',
-        'class': 'logging.StreamHandler',
-        'formatter': 'simple',
-    },
-}
-
-# Add file handler only if not in DEBUG mode
-if not DEBUG:
-    logging_handlers['file'] = {
-        'level': 'INFO',
-        'class': 'logging.FileHandler',
-        'filename': BASE_DIR / 'logs' / 'django.log',
-        'formatter': 'verbose',
-    }
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {
         'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+            'format': '[{levelname}] {asctime} [{name}] {module}.{funcName}:{lineno} - {message}',
             'style': '{',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
         },
         'simple': {
+            'format': '[{levelname}] {asctime} - {message}',
+            'style': '{',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
+        },
+        'minimal': {
             'format': '{levelname} {message}',
             'style': '{',
         },
     },
-    'handlers': logging_handlers,
+    'handlers': {
+        'console': {
+            'level': 'DEBUG',
+            'class': 'logging.StreamHandler',
+            'formatter': 'minimal',
+        },
+        'django_file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'django.log',
+            'maxBytes': 1024 * 1024 * 10,  # 10MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+        },
+        'accounts_file': {
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'accounts.log',
+            'maxBytes': 1024 * 1024 * 10,  # 10MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+        },
+        'communications_file': {
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'communications.log',
+            'maxBytes': 1024 * 1024 * 10,  # 10MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+        },
+        'core_file': {
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'core.log',
+            'maxBytes': 1024 * 1024 * 10,  # 10MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+        },
+        'error_file': {
+            'level': 'ERROR',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'errors.log',
+            'maxBytes': 1024 * 1024 * 10,  # 10MB
+            'backupCount': 10,
+            'formatter': 'verbose',
+        },
+        'celery_file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'celery.log',
+            'maxBytes': 1024 * 1024 * 10,  # 10MB
+            'backupCount': 5,
+            'formatter': 'verbose',
+        },
+    },
     'root': {
-        'handlers': ['console'],
-        'level': 'WARNING',
+        'handlers': ['console', 'error_file'],
+        'level': 'INFO',
     },
     'loggers': {
         'django': {
-            'handlers': ['console', 'file'] if not DEBUG else ['console'],
+            'handlers': ['console', 'django_file', 'error_file'],
             'level': 'INFO',
             'propagate': False,
         },
-        'accounts': {  # Your app logging
-            'handlers': ['console', 'file'] if not DEBUG else ['console'],
+        'django.request': {
+            'handlers': ['django_file', 'error_file'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.server': {
+            'handlers': ['console', 'django_file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'django.db.backends': {
+            'handlers': ['django_file'] if not DEBUG else [],
             'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'accounts': {
+            'handlers': ['console', 'accounts_file', 'error_file'],
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'communications': {
+            'handlers': ['console', 'communications_file', 'error_file'],
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'core': {
+            'handlers': ['console', 'core_file', 'error_file'],
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'celery': {
+            'handlers': ['console', 'celery_file', 'error_file'],
+            'level': 'INFO',
             'propagate': False,
         },
     },

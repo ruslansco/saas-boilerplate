@@ -1,9 +1,13 @@
 from django.urls import path
-from . import views
+from .views import email_unsubscribe, email_unsubscribe_confirm
+
+
+app_name = "communications"
+
 
 urlpatterns = [
     # Email Management
-    path('email/unsubscribe/', views.email_unsubscribe, name='unsubscribe'),
-    path('email/unsubscribe/<uuid:email_uuid>/', views.email_unsubscribe_via_link, name='unsubscribe_via_link'),
-    
+    path('email/unsubscribe/', email_unsubscribe, name='email_unsubscribe'),
+    path('email/unsubscribe/<uuid:token>/', email_unsubscribe_confirm, name='email_unsubscribe_confirm'),
+
 ]

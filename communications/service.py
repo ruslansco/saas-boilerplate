@@ -25,8 +25,8 @@ class EmailService:
     """Main email service class for handling all email operations"""
     
     def __init__(self):
-        self.default_from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'hello@appname.com')
-        self.default_from_name = getattr(settings, 'DEFAULT_FROM_NAME', 'App Name Team')
+        self.default_from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', f'hello@{settings.APP_DOMAIN}')
+        self.default_from_name = getattr(settings, 'DEFAULT_FROM_NAME', f'{settings.APP_NAME} Team')
     
     def get_template(self, email_type: str) -> Optional[EmailTemplate]:
         """Get the active template for a given email type"""
@@ -48,7 +48,7 @@ class EmailService:
         try:
             # Add common context variables
             context.update({
-                'site_name': 'App Name',
+                'site_name': settings.APP_NAME,
                 'site_url': self._get_site_url(),
                 'current_year': timezone.now().year,
             })
@@ -213,56 +213,12 @@ class EmailService:
             protocol = 'https' if getattr(settings, 'USE_TLS', True) else 'http'
             return f"{protocol}://{site.domain}"
         except:
-            return getattr(settings, 'SITE_URL', 'https://appname.com')
+            return getattr(settings, 'SITE_URL', f'https://{settings.APP_DOMAIN}')
     
-    # Convenience methods for specific email types
-    def send_welcome_email(self, user: User) -> bool:
-        """Send welcome email to new user"""
-        try:
-            context = {
-                'user': user,
-                'login_url': self._get_site_url() + reverse('accounts:auth_signin'),
-            }
-            email = self.create_email('welcome', user, context, priority='high')
-            return self.send_email(email)
-        except ValueError as e:
-            logger.error(f"Failed to send welcome email - template not found: {str(e)}")
-            # Create a notification as fallback
-            try:
-                user.create_notification(
-                    'system',
-                    'Welcome to App Name!',
-                    'Welcome to App Name! Your account has been successfully created. Start exploring our platform and discover all the amazing features we have to offer.',
-                    link="/dashboard/"
-                )
-                logger.info(f"Created welcome notification for user {user.email} as email fallback")
-                return True
-            except Exception as notification_error:
-                logger.error(f"Failed to create welcome notification: {str(notification_error)}")
-                return False
-        except Exception as e:
-            logger.error(f"Unexpected error sending welcome email: {str(e)}")
-            return False
-    
-    def send_email_verification(self, user: User, verification_url: str) -> bool:
-        """Send email verification email"""
-        context = {
-            'user': user,
-            'verification_url': verification_url,
-        }
-        email = self.create_email('email_verification', user, context, priority='high')
-        return self.send_email(email, immediate=True)
-    
-    def send_password_reset(self, user: User, reset_url: str, request_ip: str = None) -> bool:
-        """Send password reset email"""
-        context = {
-            'user': user,
-            'reset_url': reset_url,
-            'reset_time': timezone.now(),
-            'request_ip': request_ip,
-        }
-        email = self.create_email('password_reset', user, context, priority='high')
-        return self.send_email(email, immediate=True)
+    # Note: Core authentication emails (welcome, verification, password reset) 
+    # are handled by communications/tasks.py using Django's simple email system.
+    # This service is reserved for advanced features like marketing emails,
+    # contact responses, and emails that need tracking/analytics.
     """ 
     def send_project_created_email(self, project: Project) -> bool:
         # Send email when project is created
@@ -441,15 +397,8 @@ class EmailService:
 email_service = EmailService()
 
 
-# Convenience functions
-def send_welcome_email(user: User) -> bool:
-    return email_service.send_welcome_email(user)
-
-def send_email_verification(user: User, verification_url: str) -> bool:
-    return email_service.send_email_verification(user, verification_url)
-
-def send_password_reset(user: User, reset_url: str, request_ip: str = None) -> bool:
-    return email_service.send_password_reset(user, reset_url, request_ip)
+# Note: Core authentication email functions moved to communications/tasks.py
+# for simplicity using Django's built-in email system
 """
 def send_project_created_email(project: Project) -> bool:
     return email_service.send_project_created_email(project)

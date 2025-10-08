@@ -2,7 +2,7 @@
 Django signals for App Name application
 Handles automatic actions on model changes and user events
 """
-from django.contrib.auth.signals import user_logged_in, user_login_failed
+from django.contrib.auth.signals import user_logged_in, user_login_failed, user_logged_out
 from django.dispatch import receiver
 from django.contrib.auth import get_user_model
 from django.db.models.signals import post_save, pre_save
@@ -14,53 +14,32 @@ from django.utils import timezone
 from django.conf import settings
 import logging
 
-from .models import User, IPAddress
+from .models import User, IPAddress, UserPreferences, AuditLog
+from .utils import get_client_ip, generate_username, generate_user_token, generate_user_uid
 from .tasks import detect_location_by_ip
 
 logger = logging.getLogger(__name__)
 
-# Import email service functions
-try:
-    from communications.service import (
-        send_welcome_email,
-        send_project_created_email,
-        send_project_submitted_email,
-        send_security_alert,
-        email_service
-    )
-    EMAIL_SERVICE_AVAILABLE = True
-except ImportError:
-    EMAIL_SERVICE_AVAILABLE = False
-    logger = logging.getLogger(__name__)
-    logger.warning("Email service not available - emails will not be sent")
+# No automatic email sending in signals - handled explicitly in views
 
 logger = logging.getLogger(__name__)
 
 # Define custom signals
 user_signed_in = Signal()
+# User creation handled explicitly in views - no automatic email sending needed
+
 
 @receiver(post_save, sender=User)
-def user_post_save_handler(sender, instance, created, **kwargs):
-    """Handle user creation and updates"""
+def create_user_preferences(sender, instance, created, **kwargs):
+    """
+    Automatically create UserPreferences when a new user is created
+    """
     if created:
-        # Send welcome email to new users
-        if EMAIL_SERVICE_AVAILABLE:
-            try:
-                send_welcome_email(instance)
-                logger.info(f"Welcome email sent to new user: {instance.email}")
-            except Exception as e:
-                logger.error(f"Failed to send welcome email to {instance.email}: {str(e)}")
-                # Create a notification as fallback if email fails
-                try:
-                    instance.create_notification(
-                        'system',
-                        'Welcome to App Name',
-                        'Welcome to App Name! Your account has been successfully created. Start exploring our platform.',
-                        link="/dashboard/"
-                    )
-                except Exception as notification_error:
-                    logger.error(f"Failed to create welcome notification: {str(notification_error)}")
-
+        try:
+            UserPreferences.objects.create(user=instance)
+            logger.info(f"Created preferences for user: {instance.email}")
+        except Exception as e:
+            logger.error(f"Failed to create preferences for user {instance.email}: {str(e)}")
 
 @receiver(user_logged_in, sender=get_user_model())
 def log_user_ip(sender, user, request, **kwargs):
@@ -71,6 +50,7 @@ def log_user_ip(sender, user, request, **kwargs):
     try:
         # Check for existing IP record
         ip_record = IPAddress.objects.filter(user=user, ip_address=ip_address).order_by('-created_date').first()
+        is_new_location = not ip_record  # Track if this is a new location
         
         if not ip_record:
             location = {}
@@ -110,6 +90,66 @@ def log_user_ip(sender, user, request, **kwargs):
         # Update user's last activity
         user.update_activity()
         
+        # Create audit log for successful login
+        try:
+            AuditLog.log(
+                action='user.login',
+                user=user,
+                description=f"User logged in from {ip_record.location_display if ip_record else 'Unknown location'}",
+                ip_address=ip_address,
+                user_agent=user_agent,
+                metadata={
+                    'is_new_location': is_new_location,
+                    'location': location if is_new_location else {}
+                }
+            )
+        except Exception as audit_error:
+            logger.error(f"Failed to create audit log for login: {str(audit_error)}")
+        
+        # Send new login alert if this is a new location/device
+        if is_new_location and hasattr(request, 'META'):
+            try:
+                from communications.tasks import send_new_login_alert_email, _send_new_login_alert_email_core
+                from django.contrib.sites.shortcuts import get_current_site
+                
+                # Get location data for the email
+                current_site = get_current_site(request)
+                location_data = {
+                    'city': ip_record.city if ip_record else location.get('city', 'Unknown'),
+                    'region': ip_record.state if ip_record else location.get('state', ''),
+                    'country': ip_record.country if ip_record else location.get('country', 'Unknown'),
+                }
+                
+                # Send new login alert email
+                try:
+                    # Try Celery first
+                    send_new_login_alert_email.delay(
+                        user.email, 
+                        user.full_name, 
+                        current_site.domain,
+                        ip_address,
+                        user_agent,
+                        location_data,
+                        timezone.now()
+                    )
+                    logger.info(f"New login alert email queued for {user.email} from {ip_address}")
+                except Exception as celery_error:
+                    # Fallback to synchronous sending
+                    logger.warning(f"Celery unavailable for new login alert: {str(celery_error)}")
+                    _send_new_login_alert_email_core(
+                        user.email, 
+                        user.full_name, 
+                        current_site.domain,
+                        ip_address,
+                        user_agent,
+                        location_data,
+                        timezone.now()
+                    )
+                    logger.info(f"New login alert email sent synchronously for {user.email}")
+                    
+            except Exception as email_error:
+                logger.error(f"Failed to send new login alert for {user.email}: {str(email_error)}")
+        
     except Exception as e:
         logger.error(f"Error in log_user_ip: {str(e)}")
 
@@ -123,17 +163,74 @@ def user_login_failed_handler(sender, credentials, request, **kwargs):
             return
             
         ip_address = get_client_ip(request)
+        user_agent = request.META.get('HTTP_USER_AGENT', '')
         
         # Try to find the user
         try:
             user = User.objects.get(email=email)
+            
+            # Create audit log for failed login attempt
+            try:
+                AuditLog.log(
+                    action='user.login_failed',
+                    user=user,
+                    description=f"Failed login attempt",
+                    ip_address=ip_address,
+                    user_agent=user_agent,
+                    metadata={
+                        'email': email,
+                        'reason': 'invalid_credentials'
+                    }
+                )
+            except Exception as audit_error:
+                logger.error(f"Failed to create audit log for failed login: {str(audit_error)}")
                 
         except User.DoesNotExist:
             # Log the attempt but don't send email for non-existent users
-            print(f"Failed login attempt for non-existent email: {email}")
+            logger.warning(f"Failed login attempt for non-existent email: {email}")
+            
+            # Still log to audit for security monitoring
+            try:
+                AuditLog.log(
+                    action='user.login_failed',
+                    user=None,
+                    description=f"Failed login attempt for non-existent user",
+                    ip_address=ip_address,
+                    user_agent=user_agent,
+                    metadata={
+                        'email': email,
+                        'reason': 'user_not_found'
+                    }
+                )
+            except Exception as audit_error:
+                logger.error(f"Failed to create audit log: {str(audit_error)}")
 
     except Exception as e:
-        print(f"Error in user_login_failed_handler: {str(e)}")
+        logger.error(f"Error in user_login_failed_handler: {str(e)}")
+
+
+@receiver(user_logged_out)
+def log_user_logout(sender, user, request, **kwargs):
+    """Handle user logout and create audit log"""
+    if not user:
+        return
+        
+    try:
+        ip_address = get_client_ip(request) if request else None
+        user_agent = request.META.get('HTTP_USER_AGENT', '') if request else ''
+        
+        # Create audit log for logout
+        AuditLog.log(
+            action='user.logout',
+            user=user,
+            description=f"User logged out",
+            ip_address=ip_address,
+            user_agent=user_agent
+        )
+        logger.info(f"User {user.email} logged out")
+        
+    except Exception as e:
+        logger.error(f"Error in log_user_logout: {str(e)}")
 
 
 def get_client_ip(request):

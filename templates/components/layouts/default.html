@@ -6,7 +6,7 @@
 <head>
     <meta charset='utf-8' />
     <meta http-equiv='X-UA-Compatible' content='IE=edge' />
-    <title>APP Name - Multipurpose Tailwind Template by Ruslan Shakirov</title>
+    <title>{{ APP_NAME }} - {{ APP_TITLE }}</title>
 
     <meta name='viewport' content='width=device-width, initial-scale=1' />
     <link rel="icon" type="image/svg" href="{% static 'assets/favicon.png' %}" />
@@ -99,6 +99,12 @@
     <script src="{% static 'assets/js/custom.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine-ui.min.js' %}"></script>
     <script defer src="{% static 'assets/js/alpine-focus.min.js' %}"></script>
-
+    {% if messages %}
+        <ul style="display:none;" class="messages">
+            {% for message in messages %}
+            <li style="display:none;" id="message_container" class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 </body>
 </html>

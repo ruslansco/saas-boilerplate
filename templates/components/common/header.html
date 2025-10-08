@@ -1,9 +1,10 @@
 {% load static %}
 <header class="z-40" :class="{ 'dark': $store.app.semidark && $store.app.menu === 'horizontal' }">
     <div class="shadow-sm">
-        <div class="relative flex w-full items-center px-5 py-2 bg-white/60 dark:bg-black/50 dark:text-gray-900 border border-gray-300 dark:border-white/10">
-            <div class="horizontal-logo flex justify-between items-center ltr:mr-2 rtl:ml-2 backdrop-blur-md">
-                <a href="javascript:;" class="collapse-icon flex-none dark:text-[#d0d2d6] hover:text-primary dark:hover:text-primary flex ltr:ml-2 rtl:mr-2 p-2 rounded-full bg-white-light/40 dark:bg-dark/40 hover:bg-white-light/90 dark:hover:bg-dark/60" @click="$store.app.toggleSidebar()">
+        
+        <div class="relative flex w-full items-center px-5 py-2 bg-gradient-to-r from-white/80 via-white/90 to-white/80 dark:from-slate-900/80 dark:via-slate-800/80 dark:to-slate-900/80 border-b border-gray-200/50 dark:border-slate-700/50">
+            <div class="horizontal-logo flex justify-between items-center ltr:mr-2 rtl:ml-2 backdrop-blur-md ">
+                <a href="javascript:;" class="collapse-icon flex-none text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex ltr:ml-2 rtl:mr-2 p-2 rounded-full bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 border border-slate-200/50 dark:border-slate-600/50 transition-all duration-200" @click="$store.app.toggleSidebar()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M20 7L4 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                         <path d="M20 12L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
@@ -12,18 +13,18 @@
                 </a>
             </div>
 
-            <div class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-1.5 rtl:space-x-reverse dark:text-[#d0d2d6]">
+            <div class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-1.5 rtl:space-x-reverse text-slate-700 dark:text-slate-300">
                 <div class="sm:ltr:mr-auto sm:rtl:ml-auto">
                     <div class="ltr:mr-2 rtl:ml-2 sm:block">
-                        <div class="horizontal-menu hidden shadow-none lg:col-span-3 lg:flex font-semibold px-3 lg:space-x-1.5 xl:space-x-1.5 rtl:space-x-reverse text-black dark:text-white-dark">
+                        <div class="horizontal-menu hidden shadow-none lg:col-span-3 lg:flex font-semibold px-3 lg:space-x-1.5 xl:space-x-1.5 rtl:space-x-reverse text-slate-800 dark:text-slate-200">
                             <!-- Logo and Brand -->
                             <div class="flex items-center space-x-8">
                                 <div class="flex-shrink-0">
                                     <a href="" class="flex items-center space-x-3 group">
-                                        <span class="text-xl font-bold bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent group-hover:from-secondary group-hover:to-primary transition-all duration-300">
-                                            App Name
+                                        <span class="text-xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent group-hover:from-indigo-600 group-hover:to-blue-600 transition-all duration-300">
+                                            {{ APP_NAME }}
                                         </span>
-                                        <span class="sm:inline-block px-2 py-0.5 text-xs font-medium bg-gradient-to-r from-primary/10 to-secondary/10 text-primary border border-primary/20 rounded-full">
+                                        <span class="sm:inline-block px-2 py-0.5 text-xs font-medium bg-gradient-to-r from-blue-500/10 to-indigo-500/10 text-blue-600 dark:text-blue-400 border border-blue-400/30 rounded-full">
                                             AI-Powered
                                         </span>
                                     </a>
@@ -107,17 +108,17 @@
                 </div>
             <div>
             
-            <div x-data="header" class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-2 rtl:space-x-reverse dark:text-[#d0d2d6]">
+            <div x-data="header" class="sm:flex-1 ltr:sm:ml-0 ltr:ml-auto sm:rtl:mr-0 rtl:mr-auto flex items-center space-x-1.5 lg:space-x-2 rtl:space-x-reverse text-slate-700 dark:text-slate-300">
             <!-- Theme Switcher -->
             <button 
                 aria-label="switch theme" 
-                class="group relative block h-9 w-9 p-2 rounded-full before:absolute before:inset-0 before:rounded-full before:border before:border-gray-200 dark:before:border-gray-700 before:bg-gradient-to-b before:transition-transform before:duration-300 hover:before:scale-105 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60 active:before:scale-95 active:duration-75" 
+                class="group relative block h-9 w-9 p-2 rounded-full bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 border border-slate-200/50 dark:border-slate-600/50 transition-all duration-200 hover:scale-105 active:scale-95" 
                 x-data="{}"
                 @click="$store.app.toggleTheme($store.app.theme === 'light' ? 'dark' : 'light')"
                     >
                     <svg 
                     xmlns="http://www.w3.org/2000/svg" 
-                    class="relative h-5 w-5 fill-gray-500 transition duration-300 group-hover:-rotate-90 group-hover:fill-blue-900 dark:hidden" 
+                    class="relative h-5 w-5 fill-slate-600 transition duration-300 group-hover:-rotate-90 group-hover:fill-blue-600 dark:hidden" 
                     viewBox="0 0 20 20" 
                     fill="currentColor"
                     x-show="$store.app.theme === 'light'"
@@ -126,7 +127,7 @@
                     </svg>
                     <svg 
                     xmlns="http://www.w3.org/2000/svg" 
-                    class="relative h-5 w-5 fill-gray-500 transition duration-300 group-hover:rotate-180 group-hover:fill-yellow-400 hidden dark:block dark:fill-gray-300" 
+                    class="relative h-5 w-5 fill-slate-300 transition duration-300 group-hover:rotate-180 group-hover:fill-yellow-400 hidden dark:block" 
                     viewBox="0 0 20 20" 
                     fill="currentColor"
                     x-show="$store.app.theme === 'dark'"
@@ -203,7 +204,7 @@
                 <div class="dropdown" x-data="enhancedNotifications" @click.outside="open = false">
                     <a 
                     href="javascript:;" 
-                    class="group relative block h-9 w-9 p-2 rounded-full before:absolute before:inset-0 before:rounded-full before:border before:border-gray-200 dark:before:border-gray-700 before:bg-gradient-to-b before:transition-transform before:duration-300 hover:before:scale-105 hover:text-primary hover:bg-white-light/90 dark:hover:bg-dark/60 active:before:scale-95 active:duration-75" 
+                    class="group relative block h-9 w-9 p-2 rounded-full bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 border border-slate-200/50 dark:border-slate-600/50 transition-all duration-200 hover:scale-105 active:scale-95" 
                     @click="toggle"
                     >
                     <svg 
@@ -212,7 +213,7 @@
                         viewBox="0 0 24 24" 
                         fill="none" 
                         xmlns="http://www.w3.org/2000/svg"
-                        class="transition duration-300 text-gray-600 group-hover:text-primary dark:text-gray-300 group-hover:rotate-12 dark:group-hover:text-yellow-400"
+                        class="transition duration-300 text-slate-600 group-hover:text-blue-600 dark:text-slate-300 group-hover:rotate-12 dark:group-hover:text-blue-400"
                         :class="{ 'animate-bounce': hasUnread }"
                     >
                         <path 
@@ -567,7 +568,7 @@
                                 </p>
                                 
                                 <!-- Settings Link -->
-                                <a href="{% url 'accounts:view_profile' %}" 
+                                <a href="{% url 'accounts:profile_view' %}" 
                                     class="group flex items-center px-3 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-xl transition-all duration-200 hover:translate-x-1" 
                                     @click="toggle">
                                     <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg mr-3 group-hover:scale-110 transition-transform duration-200">
@@ -608,7 +609,7 @@
                             <div class="border-t border-gray-200 dark:border-gray-700 my-3"></div>
 
                             <!-- Sign Out -->
-                            <a href="{% url 'accounts:auth_signout' %}" 
+                            <a href="{% url 'accounts:signout' %}" 
                                 class="group flex items-center px-3 py-3 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all duration-200 hover:translate-x-1" 
                                 @click="toggle">
                                 <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-lg mr-3 group-hover:scale-110 transition-transform duration-200">
@@ -629,7 +630,7 @@
                         <!-- Footer -->
                         <div class="bg-gray-50 dark:bg-gray-800/50 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                             <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-                                <span>App Name</span>
+                                <span>{{ APP_NAME }}</span>
                                 <span class="flex items-center">
                                     <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
                                     All systems operational
@@ -651,135 +652,208 @@
                         </button>
                     </div>
                 
-                    <!-- Enhanced Login Modal -->
-                    <div class="fixed inset-0 bg-black/60 z-[999] hidden overflow-y-auto border border-gray-300 dark:border-white/10 rounded-2xl" :class="open && '!block'">
-                        <div class="flex items-center justify-center min-h-screen px-4" @click.self="open = false">
-                            <div x-show="open" x-transition x-transition.duration.300 class="panel backdrop-blur-md my-8 w-full max-w-md overflow-hidden rounded-xl border-0 bg-white/90 dark:bg-gray-900/90 shadow-2xl shadow-gray-600/20 dark:border-white/10 dark:shadow-none">
+                    <!-- Enhanced Modern Login Modal -->
+                    <div class="fixed inset-0 z-[999] hidden overflow-y-auto" :class="open && '!block'">
+                        <!-- Modern Gradient Background -->
+                        <div class="fixed inset-0 bg-gradient-to-br from-slate-900/80 via-blue-900/60 to-indigo-900/80 backdrop-blur-sm">
+                            <!-- Animated Background Elements -->
+                            <div class="absolute inset-0 overflow-hidden">
+                                <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/10 to-purple-600/10 rounded-full blur-3xl animate-pulse"></div>
+                                <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-indigo-400/10 to-pink-600/10 rounded-full blur-3xl animate-pulse"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative flex items-center justify-center min-h-screen px-4 py-8" @click.self="open = false">
+                            <div x-show="open" 
+                                 x-transition:enter="transition ease-out duration-300"
+                                 x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-200"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 translate-y-4"
+                                 class="relative w-full max-w-md">
                                 
-                                <!-- Enhanced Header -->
-                                <div class="relative p-6 text-center border-b border-gray-200 dark:border-gray-700">
-                                    <div class="mb-3 inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary to-primary/80 rounded-xl shadow-lg">
-                                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1Z" fill="currentColor" opacity="0.3"/>
-                                            <path d="M12 7C13.1 7 14 7.9 14 9C14 10.1 13.1 11 12 11C10.9 11 10 10.1 10 9C10 7.9 10.9 7 12 7Z" fill="currentColor"/>
-                                            <path d="M12 13C9.79 13 8 14.79 8 17H16C16 14.79 14.21 13 12 13Z" fill="currentColor"/>
-                                        </svg>
-                                    </div>
-                                    <h5 class="text-xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
-                                        Sign-In
-                                    </h5>
-                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                        Access your account instantly
-                                    </p>
-                                    <button type="button" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors" @click="toggle">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <!-- Enhanced Form Section -->
-                                <div class="p-6">
-                                    <form id="signin-form" method="POST" action="" class="space-y-5" x-data="headerSignInForm" @submit="submitForm">
-                                        {% csrf_token %}
-                                        
-                                        <!-- Error/Success Messages -->
-                                        <div x-show="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                                            <span x-text="error"></span>
-                                        </div>
-                                        
-                                        <div x-show="success" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
-                                            <span x-text="success"></span>
-                                        </div>
-                                        
-                                        <!-- Email Field -->
-                                        <div>
-                                            <label for="Email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                                Email Address
-                                            </label>
-                                            <div class="relative group">
-                                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <svg class="h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                                                    </svg>
-                                                </div>
-                                                {{ header_sign_in_form.email }}
-                                            </div>
-                                        </div>
-                                        
-                                        <!-- Password Field -->
-                                        <div>
-                                            <label for="Password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                                Password
-                                            </label>
-                                            <div class="relative group">
-                                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <svg class="h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                                    </svg>
-                                                </div>
-                                                {{ header_sign_in_form.password }}
-                                            </div>
-                                        </div>
-
-                                        <!-- Enhanced Submit Button -->
-                                        <button id="signinButton" 
-                                            type="submit" 
-                                            :disabled="isSubmitting"
-                                            :class="{ 'opacity-75 cursor-not-allowed': isSubmitting }"
-                                            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                                        >
-                                            <span class="absolute left-0 inset-y-0 flex items-center pl-4">
-                                                <!-- Loading spinner -->
-                                                <svg x-show="isSubmitting" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                </svg>
-                                                <!-- Normal icon -->
-                                                <svg x-show="!isSubmitting" class="h-4 w-4 text-white/70 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                                                </svg>
-                                            </span>
-                                            <span x-text="isSubmitting ? 'Signing In...' : 'Sign In'"></span>
+                                <!-- Main Modal Card -->
+                                <div class="bg-white/95 backdrop-blur-lg dark:bg-gray-900/95 rounded-3xl shadow-2xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+                                    
+                                    <!-- Enhanced Header -->
+                                    <div class="relative px-6 py-8 text-center bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 border-b border-gray-200 dark:border-gray-700">
+                                        <!-- Close Button -->
+                                        <button type="button" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-800/50 rounded-full transition-all duration-200" @click="toggle">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
                                         </button>
-                                    </form>
-
-                                    <!-- Enhanced Divider -->
-                                    <div class="relative my-6">
-                                        <div class="absolute inset-0 flex items-center">
-                                            <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                                        
+                                        <!-- Icon -->
+                                        <div class="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 shadow-lg">
+                                            <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 1L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 1Z" fill="currentColor" opacity="0.3"/>
+                                                <path d="M12 7C13.1 7 14 7.9 14 9C14 10.1 13.1 11 12 11C10.9 11 10 10.1 10 9C10 7.9 10.9 7 12 7Z" fill="currentColor"/>
+                                                <path d="M12 13C9.79 13 8 14.79 8 17H16C16 14.79 14.21 13 12 13Z" fill="currentColor"/>
+                                            </svg>
                                         </div>
-                                        <div class="relative flex justify-center text-xs">
-                                            <span class="px-3 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 font-medium">
-                                                Or continue with
+                                        
+                                        <!-- Title -->
+                                        <h5 class="text-2xl font-bold text-gray-900 dark:text-white mb-2 bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                                            Welcome Back
+                                        </h5>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                                            Sign in to continue your development journey
+                                        </p>
+                                    </div>
+
+                                    <!-- Enhanced Form Section -->
+                                    <div class="px-8 py-6">
+                                        <form id="signin-form" method="POST" action="" class="space-y-6" x-data="{ ...headerSignInForm(), showPassword: false }" @submit="submitForm">
+                                            {% csrf_token %}
+                                            
+                                            <!-- Enhanced Error/Success Messages -->
+                                            <div x-show="error" class="relative p-4 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 flex items-start space-x-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="flex items-center justify-center w-6 h-6 bg-red-500 rounded-full">
+                                                        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <p class="text-sm font-medium text-red-800 dark:text-red-200" x-text="error"></p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div x-show="success" class="relative p-4 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 flex items-start space-x-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="flex items-center justify-center w-6 h-6 bg-green-500 rounded-full">
+                                                        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <p class="text-sm font-medium text-green-800 dark:text-green-200" x-text="success"></p>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Enhanced Email Field -->
+                                            <div>
+                                                <label for="Email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                                                    Email Address
+                                                </label>
+                                                <div class="relative group">
+                                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                        <svg class="h-5 w-5 text-gray-400 group-focus-within:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                                        </svg>
+                                                    </div>
+                                                    {{ header_sign_in_form.email }}
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Enhanced Password Field with Toggle -->
+                                            <div>
+                                                <div class="flex items-center justify-between mb-3">
+                                                    <label for="Password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                                        Password
+                                                    </label>
+                                                    <a href="{% url 'accounts:password_reset_request' %}" class="text-sm text-blue-600 hover:text-blue-500 transition-colors">
+                                                        Forgot password?
+                                                    </a>
+                                                </div>
+                                                <div class="relative group">
+                                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                        <svg class="h-5 w-5 text-gray-400 group-focus-within:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                        </svg>
+                                                    </div>
+                                                    {{ header_sign_in_form.password }}
+                                                    <!-- Password Toggle Button -->
+                                                    <button type="button" 
+                                                            @click="showPassword = !showPassword; $refs.passwordInput.type = showPassword ? 'text' : 'password'"
+                                                            :class="showPassword ? 'text-blue-600' : 'text-gray-400'"
+                                                            class="absolute inset-y-0 right-0 pr-4 flex items-center hover:text-blue-600 transition-colors">
+                                                        <svg x-show="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                        </svg>
+                                                        <svg x-show="showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Remember Me -->
+                                            <div class="flex items-center">
+                                                <input id="remember_me" name="remember_me" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                                <label for="remember_me" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                                                    Remember me for 30 days
+                                                </label>
+                                            </div>
+
+                                            <!-- Enhanced Submit Button -->
+                                            <div class="text-center" style="margin: 32px 0;">
+                                                <button id="signinButton" 
+                                                    type="submit" 
+                                                    :disabled="isSubmitting"
+                                                    :class="{ 'opacity-75 cursor-not-allowed': isSubmitting }"
+                                                    class="w-full bg-gradient-to-r from-blue-600 to-indigo-700 text-white font-semibold py-4 px-6 rounded-xl hover:from-blue-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center space-x-3"
+                                                >
+                                                    <!-- Loading spinner -->
+                                                    <svg x-show="isSubmitting" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                    </svg>
+                                                    
+                                                    <!-- Normal content -->
+                                                    <template x-if="!isSubmitting">
+                                                        <div class="flex items-center space-x-2">
+                                                            <span>🔐</span>
+                                                            <span>Sign In</span>
+                                                        </div>
+                                                    </template>
+                                                    
+                                                    <template x-if="isSubmitting">
+                                                        <span>Signing In...</span>
+                                                    </template>
+                                                </button>
+                                            </div>
+                                        </form>
+
+                                        <!-- Enhanced Divider -->
+                                        <div class="divider" style="margin: 24px 0;">
+                                            <div class="relative flex justify-center text-sm">
+                                                <div class="absolute inset-0 flex items-center">
+                                                    <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+                                                </div>
+                                            <span class="relative px-4 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 font-medium">
+                                                Or sign in with
                                             </span>
                                         </div>
                                     </div>
 
                                     <!-- Enhanced Google Button -->
-                                    <div class="mb-4">
-                                        <a href="" 
-                                            class="group relative w-full flex justify-center items-center px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-sm hover:shadow-md">
-                                            <svg class="w-4 h-4 mr-2 text-gray-500 group-hover:text-gray-600" viewBox="0 0 24 24">
+                                    <div class="text-center" style="margin: 24px 0;">
+                                        <a href="{% url 'accounts:google_oauth_redirect' %}" 
+                                            class="w-full bg-white dark:bg-gray-700 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold py-4 px-6 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-200 text-base shadow-md hover:shadow-lg flex items-center justify-center space-x-3">
+                                            <svg class="w-6 h-6" viewBox="0 0 24 24">
                                                 <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                                                 <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                                                 <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                                                 <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                                             </svg>
-                                            <span>Continue with Google</span>
+                                            <span>Sign in with Google</span>
                                         </a>
                                     </div>
-                                </div>
 
-                                <!-- Enhanced Footer -->
-                                <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                                    <p class="text-center text-sm text-gray-600 dark:text-gray-400">
-                                        Don't have an account? 
-                                        <a href="{% url 'accounts:auth_signup' %}" 
-                                            class="font-semibold text-primary hover:text-primary-dark transition-colors duration-200 hover:underline">
-                                            Create Account
-                                        </a>
-                                    </p>
+                                    <div class="text-center" style="margin-top: 24px;">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                                            Don't have an account?
+                                            <a href="{% url 'accounts:signup' %}" class="font-medium text-blue-600 hover:text-blue-500 transition-colors ml-1" @click="toggle">
+                                                Create Account
+                                            </a>
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

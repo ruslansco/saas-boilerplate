@@ -3,6 +3,21 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 import string
 import random
+import logging
+
+# Import email task functions
+try:
+    from communications.tasks import (
+        send_verification_email,
+        _send_verification_email_core
+    )
+    from django.contrib.sites.shortcuts import get_current_site
+    EMAIL_SERVICE_AVAILABLE = True
+except ImportError as e:
+    EMAIL_SERVICE_AVAILABLE = False
+    logger = logging.getLogger(__name__)
+    logger.warning(f"Email service not available - emails will not be sent: {str(e)}")
+
 
 def get_client_ip(request):
     """Get the client's IP address from the request."""

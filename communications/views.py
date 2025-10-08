@@ -1,8 +1,8 @@
 from pyexpat.errors import messages
 from django.shortcuts import redirect, render
 
-from .models import Email
-from .service import email_service
+from .models import EmailLog
+# Simplified email system - no complex service needed
 from accounts.models import User
 
 # Create your views here.
@@ -21,22 +21,24 @@ def email_unsubscribe(request):
         try:
             user = User.objects.get(email=email_address)
             
-            # Use the email service to handle unsubscribe
-            success = email_service.unsubscribe_user(
-                email_uuid=None,  # No specific email UUID for general unsubscribe
+            # Simple unsubscribe handling
+            from .models import EmailUnsubscribe
+            EmailUnsubscribe.objects.get_or_create(
+                user=user,
                 email_type=unsubscribe_type if unsubscribe_type != 'all' else None,
-                reason=reason,
-                request=request
+                defaults={
+                    'reason': reason,
+                    'unsubscribe_all': unsubscribe_type == 'all',
+                    'unsubscribe_marketing': unsubscribe_type in ['newsletter', 'marketing'],
+                    'unsubscribe_notifications': unsubscribe_type in ['notifications'],
+                }
             )
             
-            if success:
-                messages.success(request, 'You have been successfully unsubscribed.')
-                return render(request, 'emails/unsubscribe_success.html', {
-                    'email': email_address,
-                    'type': unsubscribe_type
-                })
-            else:
-                messages.error(request, 'Unable to process your unsubscribe request. Please try again.')
+            messages.success(request, 'You have been successfully unsubscribed.')
+            return render(request, 'emails/unsubscribe_success.html', {
+                'email': email_address,
+                'type': unsubscribe_type
+            })
                 
         except User.DoesNotExist:
             # Even if user doesn't exist, show success to prevent email enumeration
@@ -51,39 +53,43 @@ def email_unsubscribe(request):
     return render(request, 'emails/unsubscribe.html')
 
 
-def email_unsubscribe_via_link(request, email_uuid):
+def email_unsubscribe_confirm(request, email_uuid):
     """Handle unsubscribe via email link with UUID"""
     try:
         # Get the email record
-        email = Email.objects.get(uuid=email_uuid)
+        email_log = EmailLog.objects.get(uuid=email_uuid)
         
         if request.method == 'POST':
-            unsubscribe_type = request.POST.get('type', email.email_type)
+            unsubscribe_type = request.POST.get('type', email_log.email_type)
             reason = request.POST.get('reason', '')
             
-            success = email_service.unsubscribe_user(
-                email_uuid=str(email_uuid),
+            # Simple unsubscribe without complex service
+            from .models import EmailUnsubscribe
+            EmailUnsubscribe.objects.get_or_create(
+                user=email_log.recipient,
                 email_type=unsubscribe_type,
-                reason=reason,
-                request=request
+                defaults={
+                    'email_log': email_log,
+                    'reason': reason,
+                    'unsubscribe_all': unsubscribe_type == 'all',
+                    'unsubscribe_marketing': unsubscribe_type in ['newsletter', 'marketing'],
+                    'unsubscribe_notifications': unsubscribe_type in ['notifications'],
+                }
             )
             
-            if success:
-                return render(request, 'emails/unsubscribe_success.html', {
-                    'email': email.to_email,
-                    'type': unsubscribe_type,
-                    'user': email.recipient
-                })
-            else:
-                messages.error(request, 'Unable to process your unsubscribe request.')
+            return render(request, 'emails/unsubscribe_success.html', {
+                'email': email_log.to_email,
+                'type': unsubscribe_type,
+                'user': email_log.recipient
+            })
         
         # Show unsubscribe confirmation page
         return render(request, 'emails/unsubscribe_confirm.html', {
-            'email': email,
-            'user': email.recipient
+            'email_log': email_log,
+            'user': email_log.recipient
         })
         
-    except Email.DoesNotExist:
+    except EmailLog.DoesNotExist:
         messages.error(request, 'Invalid unsubscribe link.')
         return redirect('communications:unsubscribe')
     except Exception as e:

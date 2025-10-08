@@ -1,0 +1,161 @@
+{% extends 'emails/base.html' %}
+{% load static %}
+
+{% block title %}Email Address Changed - Security Confirmation{% endblock %}
+
+{% block content %}
+<h1>📧 Email Address Changed</h1>
+
+<p>Hi {{ user.first_name }},</p>
+
+<p>This is to confirm that the email address associated with your {{ APP_NAME }} account has been successfully changed.</p>
+
+<div class="alert alert-info">
+    <strong>✅ Email Change Confirmed</strong><br>
+    Previous Email: {{ old_email }}<br>
+    New Email: {{ new_email }}<br>
+    Changed: {{ changed_at|date:"F j, Y g:i A T" }}<br>
+    {% if location %}Location: {{ location.city }}, {{ location.country }}{% endif %}<br>
+    {% if ip_address %}IP Address: {{ ip_address }}{% endif %}
+</div>
+
+<h2>🔄 Change Summary</h2>
+
+<div style="background-color: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 8px; padding: 20px; margin: 20px 0;">
+    <strong>📝 Details of This Change:</strong><br>
+    <ul style="margin: 10px 0; padding-left: 20px; color: #0c4a6e;">
+        <li><strong>Account:</strong> {{ user.first_name }} {{ user.last_name }}</li>
+        <li><strong>Username:</strong> {{ user.username }}</li>
+        <li><strong>Previous Email:</strong> {{ old_email }}</li>
+        <li><strong>New Email:</strong> <strong>{{ new_email }}</strong></li>
+        <li><strong>Change Date:</strong> {{ changed_at|date:"F j, Y" }} at {{ changed_at|date:"g:i A T" }}</li>
+        {% if location %}
+        <li><strong>Location:</strong> {{ location.city }}, {{ location.region }}, {{ location.country }}</li>
+        {% endif %}
+        {% if ip_address %}
+        <li><strong>IP Address:</strong> {{ ip_address }}</li>
+        {% endif %}
+    </ul>
+</div>
+
+<h2>🎯 What This Means</h2>
+
+<p>Important information about your email address change:</p>
+
+<div class="alert alert-success">
+    <strong>✅ Account Updates:</strong>
+    <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>All future emails will be sent to: <strong>{{ new_email }}</strong></li>
+        <li>Login credentials remain the same (you can still use your username)</li>
+        <li>Password and security settings are unchanged</li>
+        <li>All account data and preferences are preserved</li>
+    </ul>
+</div>
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{{ login_url }}" class="button">
+        🔓 Login to Your Account
+    </a>
+</div>
+
+<div class="divider"></div>
+
+<h2>⚠️ Didn't Make This Change?</h2>
+
+<div class="alert alert-danger">
+    <strong>🚨 Security Alert:</strong><br>
+    If you did not authorize this email change, your account may have been compromised. Take immediate action to secure your account.
+</div>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{{ emergency_access_url }}" class="button" style="background-color: #dc2626; font-size: 18px; padding: 20px 40px;">
+        🚨 Report Unauthorized Change
+    </a>
+</div>
+
+<h2>🔐 Immediate Security Steps</h2>
+
+<p>If this change was unauthorized, follow these steps immediately:</p>
+
+<div style="background-color: #fef2f2; border: 1px solid #ef4444; border-radius: 8px; padding: 20px; margin: 20px 0;">
+    <strong>🚨 Emergency Protocol:</strong>
+    <ol style="margin: 10px 0; padding-left: 20px; color: #dc2626;">
+        <li><strong>Change Password:</strong> Reset your password immediately using your old email</li>
+        <li><strong>Contact Support:</strong> Report the unauthorized change to our security team</li>
+        <li><strong>Review Activity:</strong> Check recent account activity for other changes</li>
+        <li><strong>Secure Devices:</strong> Sign out of all devices and sessions</li>
+        <li><strong>Enable 2FA:</strong> Add two-factor authentication for extra security</li>
+    </ol>
+</div>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="mailto:security@{{ APP_DOMAIN }}" class="button" style="background-color: #dc2626;">
+        📧 Emergency Contact: security@{{ APP_DOMAIN }}
+    </a>
+</div>
+
+<h2>📋 Next Steps</h2>
+
+<p>To ensure your account remains secure, we recommend:</p>
+
+<ul style="color: #475569; margin: 20px 0; padding-left: 20px;">
+    <li><strong>Verify New Email:</strong> Check {{ new_email }} for a verification email</li>
+    <li><strong>Update Bookmarks:</strong> Use your new email for future logins</li>
+    <li><strong>Review Security:</strong> Check your security settings and trusted devices</li>
+    <li><strong>Backup Access:</strong> Ensure your phone number is up to date for recovery</li>
+</ul>
+
+<div class="text-center" style="margin: 40px 0;">
+    <a href="{{ account_settings_url }}" class="button button-secondary">
+        ⚙️ Account Settings
+    </a>
+    <a href="{{ security_settings_url }}" class="button button-secondary" style="margin-left: 10px;">
+        🛡️ Security Settings
+    </a>
+</div>
+
+<h2>🔒 Account Security Features</h2>
+
+<p>Enhance your account protection with these security options:</p>
+
+<div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 20px 0;">
+    <strong>🛡️ Available Security Features:</strong>
+    <ul style="margin: 10px 0; padding-left: 20px; color: #475569;">
+        <li><strong>Two-Factor Authentication:</strong> Extra login protection</li>
+        <li><strong>Login Alerts:</strong> Notifications for new device access</li>
+        <li><strong>Session Management:</strong> View and control active sessions</li>
+        <li><strong>Recovery Options:</strong> Multiple ways to recover your account</li>
+    </ul>
+</div>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="{{ enable_2fa_url }}" class="button" style="background-color: #7c3aed;">
+        📱 Enable Two-Factor Authentication
+    </a>
+</div>
+
+<div class="divider"></div>
+
+<h2>🆘 Need Assistance?</h2>
+
+<p>If you have questions about this email change or need help with your account, our support team is here to assist you.</p>
+
+<div class="text-center" style="margin: 30px 0;">
+    <a href="mailto:support@{{ APP_DOMAIN }}" class="button button-secondary">
+        📧 Contact Support Team
+    </a>
+    <a href="{{ help_url }}" class="button button-secondary" style="margin-left: 10px;">
+        📚 Help Center
+    </a>
+</div>
+
+<p style="margin-top: 30px; color: #64748b; font-size: 14px;">
+    <strong>Important:</strong> This email was sent to both your old and new email addresses to confirm the change. If you did not authorize this change, please contact our security team immediately.
+</p>
+
+<p style="margin-top: 30px;">
+    Best regards,<br>
+    <strong>The {{ APP_NAME }} Security Team</strong><br>
+    <em>Protecting Your Account Information</em>
+</p>
+{% endblock %}

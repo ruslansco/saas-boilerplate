@@ -1,8 +1,10 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, Group, BaseUserManager
+from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.utils.crypto import get_random_string
 from datetime import datetime, timedelta
 import uuid
 import os
@@ -37,8 +39,153 @@ class UserManager(BaseUserManager):
 
 # --- Upload Path Functions ---
 def get_profile_image_upload_path(instance, filename):
+    """
+    Generate organized upload path for profile images.
+    Format: user_images/{user_uuid}/profile/{timestamp}_{filename}
+    
+    Industry best practices:
+    - Use UUID instead of username (usernames can change, special chars)
+    - Include timestamp to prevent overwrites and enable versioning
+    - Sanitize filename to prevent security issues
+    - Organize by user for easy cleanup and management
+    """
+    import re
+    from pathlib import Path
+    
     now = timezone.now()
-    return f'user_images/{instance.username}/{now.year}/{now.month:02d}/{filename}'
+    
+    # Sanitize filename: keep only alphanumeric, dots, hyphens, underscores
+    safe_filename = re.sub(r'[^\w\s.-]', '', filename)
+    safe_filename = safe_filename.replace(' ', '_')
+    
+    # Get file extension
+    ext = Path(safe_filename).suffix.lower()
+    name = Path(safe_filename).stem
+    
+    # Limit filename length (max 100 chars for name part)
+    if len(name) > 100:
+        name = name[:100]
+    
+    # Create timestamped filename to prevent overwrites
+    timestamp = now.strftime('%Y%m%d_%H%M%S')
+    new_filename = f"{timestamp}_{name}{ext}"
+    
+    # Use UUID for user folder (more secure and consistent than username)
+    return f'user_images/{instance.uuid}/profile/{new_filename}'
+
+
+def compress_profile_image(image_file):
+    """
+    Compress and optimize uploaded profile images.
+    
+    Industry standards:
+    - Max file size: 5MB (before compression)
+    - Supported formats: JPEG, PNG, WebP
+    - Output quality: 85% (optimal balance between quality and size)
+    - Max dimensions: 2048x2048 (maintains high quality for displays)
+    - Convert PNG to JPEG if no transparency needed
+    
+    Returns: ContentFile with compressed image or raises ValidationError
+    """
+    from PIL import Image
+    from io import BytesIO
+    from django.core.exceptions import ValidationError
+    from django.core.files.uploadedfile import InMemoryUploadedFile
+    
+    # Configuration (industry standards)
+    MAX_SIZE_MB = 5
+    MAX_DIMENSIONS = (2048, 2048)
+    JPEG_QUALITY = 85
+    PNG_QUALITY = 85
+    WEBP_QUALITY = 85
+    ALLOWED_FORMATS = ['JPEG', 'PNG', 'WEBP']
+    
+    # Validate file size (5MB max)
+    max_size_bytes = MAX_SIZE_MB * 1024 * 1024
+    if image_file.size > max_size_bytes:
+        raise ValidationError(f'Image file size must be less than {MAX_SIZE_MB}MB. Current size: {image_file.size / (1024*1024):.2f}MB')
+    
+    try:
+        # Open image with Pillow
+        img = Image.open(image_file)
+        
+        # Validate format
+        if img.format not in ALLOWED_FORMATS:
+            raise ValidationError(f'Unsupported image format: {img.format}. Allowed formats: {", ".join(ALLOWED_FORMATS)}')
+        
+        # Get original format
+        original_format = img.format
+        output_format = original_format
+        
+        # Convert RGBA to RGB if needed (for JPEG conversion)
+        if img.mode in ('RGBA', 'LA', 'P'):
+            # Check if image has transparency
+            has_transparency = img.mode == 'RGBA' and any(pixel[3] < 255 for pixel in img.getdata())
+            
+            if not has_transparency and original_format == 'PNG':
+                # Convert PNG to JPEG if no transparency (smaller file size)
+                background = Image.new('RGB', img.size, (255, 255, 255))
+                background.paste(img, mask=img.split()[-1] if img.mode == 'RGBA' else None)
+                img = background
+                output_format = 'JPEG'
+            elif img.mode != 'RGBA':
+                # Convert other formats to RGB/RGBA
+                img = img.convert('RGBA' if has_transparency else 'RGB')
+        elif img.mode not in ('RGB', 'L'):
+            img = img.convert('RGB')
+        
+        # Resize if image is too large (maintain aspect ratio)
+        if img.size[0] > MAX_DIMENSIONS[0] or img.size[1] > MAX_DIMENSIONS[1]:
+            img.thumbnail(MAX_DIMENSIONS, Image.Resampling.LANCZOS)
+        
+        # Compress and save to buffer
+        output = BytesIO()
+        
+        if output_format == 'JPEG':
+            # JPEG optimization
+            img.save(
+                output,
+                format='JPEG',
+                quality=JPEG_QUALITY,
+                optimize=True,
+                progressive=True  # Progressive JPEGs load faster
+            )
+            content_type = 'image/jpeg'
+            extension = '.jpg'
+        elif output_format == 'PNG':
+            # PNG optimization
+            img.save(
+                output,
+                format='PNG',
+                optimize=True,
+                compress_level=6  # Good balance between compression and speed
+            )
+            content_type = 'image/png'
+            extension = '.png'
+        elif output_format == 'WEBP':
+            # WebP optimization (modern format, best compression)
+            img.save(
+                output,
+                format='WEBP',
+                quality=WEBP_QUALITY,
+                method=6  # Better compression
+            )
+            content_type = 'image/webp'
+            extension = '.webp'
+        
+        output.seek(0)
+        
+        # Create new filename with correct extension
+        original_name = os.path.splitext(image_file.name)[0]
+        new_filename = f"{original_name}{extension}"
+        
+        # Return compressed image as ContentFile
+        return ContentFile(output.read(), name=new_filename)
+        
+    except ValidationError:
+        raise
+    except Exception as e:
+        raise ValidationError(f'Error processing image: {str(e)}')
 
 # --- User & Authentication Models ---
 class User(AbstractUser, TimestampAbstract):
@@ -46,7 +193,7 @@ class User(AbstractUser, TimestampAbstract):
     full_name = models.CharField(max_length=255, blank=True, help_text="User's full name.")
     phone_number = models.CharField(max_length=17, blank=True, null=True, help_text="User's phone number.")
     
-    profile_picture = models.ImageField(upload_to=get_profile_image_upload_path, blank=True, default='default_images/face_images/default-user-image.png', help_text="User's profile picture.")
+    profile_picture = models.ImageField(upload_to=get_profile_image_upload_path, blank=True, null=True, help_text="User's profile picture.")
     date_of_birth = models.DateField(blank=True, null=True, help_text="User's date of birth.")
     
     city = models.CharField(max_length=255, blank=True, null=True, help_text="User's city of residence.")
@@ -152,18 +299,20 @@ class User(AbstractUser, TimestampAbstract):
         """
         if self.profile_picture:
             try:
+                picture_name = self.profile_picture.name
+                
                 # Check if it's a URL (Google profile pictures)
-                if self.profile_picture.name.startswith(('http://', 'https://')):
-                    return self.profile_picture.name
+                if picture_name.startswith(('http://', 'https://')):
+                    return picture_name
                 
                 # Check if file exists in storage
-                if default_storage.exists(self.profile_picture.name):
+                if default_storage.exists(picture_name):
                     return self.profile_picture.url
             except (ValueError, AttributeError):
                 pass
         
-        # Return default image path
-        return '/static/assets/images/user-profile.jpeg'
+        # Return None if no valid image found
+        return None
     
     def get_profile_picture_display(self):
         """
@@ -171,15 +320,24 @@ class User(AbstractUser, TimestampAbstract):
         Returns a dict with image info for flexible template usage.
         """
         profile_url = self.get_profile_picture_url()
-        is_default = profile_url.endswith('user-profile.jpeg')
+        has_image = profile_url is not None
+        is_google_image = False
+        
+        if self.profile_picture:
+            try:
+                picture_name = self.profile_picture.name
+                # Check if it's a URL (Google profile pictures)
+                is_google_image = picture_name.startswith(('http://', 'https://'))
+            except (ValueError, AttributeError):
+                pass
         
         return {
-            'url': profile_url,
-            'has_image': not is_default,
+            'url': profile_url if profile_url else '/static/assets/images/user-profile.jpeg',
+            'has_image': has_image,
             'initials': self.initials,
             'display_name': self.display_name,
-            'is_default': is_default,
-            'is_google_image': self.profile_picture and self.profile_picture.name.startswith(('http://', 'https://'))
+            'is_default': not has_image,
+            'is_google_image': is_google_image
         }
     
     def import_google_profile_image(self, google_picture_url):
@@ -246,6 +404,36 @@ class User(AbstractUser, TimestampAbstract):
         """Check if user has a profile picture (not default)"""
         return bool(self.profile_picture and 
                    not self.get_profile_picture_url().endswith('user-profile.jpeg'))
+    
+    @property
+    def profile_completion_percentage(self):
+        """Calculate profile completion percentage for SaaS dashboard"""
+        total_fields = 10  # Adjust based on essential fields
+        completed_fields = 0
+        
+        # Essential fields for a SaaS profile
+        if self.first_name:
+            completed_fields += 1
+        if self.last_name:
+            completed_fields += 1
+        if self.email and self.is_email_verified:
+            completed_fields += 1
+        if self.has_profile_picture():
+            completed_fields += 1
+        if self.job:
+            completed_fields += 1
+        if self.work_place:
+            completed_fields += 1
+        if self.bio:
+            completed_fields += 1
+        if self.city:
+            completed_fields += 1
+        if self.website:
+            completed_fields += 1
+        if self.phone_number:
+            completed_fields += 1
+        
+        return int((completed_fields / total_fields) * 100)
 
             
 class IPAddress(TimestampAbstract):
@@ -352,3 +540,172 @@ class UserActivityLog(TimestampAbstract):
         managed = True
         verbose_name = 'User Activity Log'
         verbose_name_plural = 'User Activity Logs'
+
+
+# --- Email Verification Token ---
+class EmailVerificationToken(TimestampAbstract):
+    """Token for email verification during signup"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_tokens')
+    token = models.CharField(max_length=64, unique=True, default=get_random_string)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    
+    def __str__(self):
+        return f"Verification token for {self.user.email}"
+    
+    def save(self, *args, **kwargs):
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(hours=24)
+        if not self.token:
+            self.token = get_random_string(64)
+        super().save(*args, **kwargs)
+    
+    def is_valid(self):
+        """Check if token is still valid"""
+        return not self.is_used and timezone.now() < self.expires_at
+    
+    def mark_as_used(self):
+        """Mark token as used"""
+        self.is_used = True
+        self.save(update_fields=['is_used'])
+    
+    class Meta:
+        db_table = 'accounts_email_verification_token'
+        verbose_name = 'Email Verification Token'
+        verbose_name_plural = 'Email Verification Tokens'
+        ordering = ['-created_date']
+
+
+# --- Password Reset Token ---
+class PasswordResetToken(TimestampAbstract):
+    """Token for password reset requests"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_reset_tokens')
+    token = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    
+    def __str__(self):
+        return f"Password reset for {self.user.email}"
+    
+    def save(self, *args, **kwargs):
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(hours=1)
+        if not self.token:
+            self.token = get_random_string(64)
+        super().save(*args, **kwargs)
+    
+    def is_valid(self):
+        """Check if token is still valid"""
+        return not self.is_used and timezone.now() < self.expires_at
+    
+    def mark_as_used(self):
+        """Mark token as used"""
+        self.is_used = True
+        self.save(update_fields=['is_used'])
+    
+    class Meta:
+        db_table = 'accounts_password_reset_token'
+        verbose_name = 'Password Reset Token'
+        verbose_name_plural = 'Password Reset Tokens'
+        ordering = ['-created_date']
+
+
+# --- User Preferences ---
+class UserPreferences(TimestampAbstract):
+    """User-specific preferences and settings"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='preferences')
+    
+    # Notification preferences
+    email_notifications = models.BooleanField(default=True, help_text="Receive email notifications")
+    marketing_emails = models.BooleanField(default=False, help_text="Receive marketing emails")
+    product_updates = models.BooleanField(default=True, help_text="Receive product update emails")
+    weekly_digest = models.BooleanField(default=False, help_text="Receive weekly digest email")
+    
+    # Privacy settings
+    profile_visibility = models.CharField(
+        max_length=20,
+        choices=[
+            ('public', 'Public'),
+            ('private', 'Private'),
+            ('team', 'Team Only'),
+        ],
+        default='public'
+    )
+    show_email = models.BooleanField(default=False, help_text="Show email on public profile")
+    
+    # Display preferences
+    theme = models.CharField(
+        max_length=20,
+        choices=[
+            ('light', 'Light'),
+            ('dark', 'Dark'),
+            ('auto', 'Auto'),
+        ],
+        default='auto'
+    )
+    items_per_page = models.IntegerField(default=25, help_text="Number of items to show per page")
+    
+    # Additional settings (JSON field for flexibility)
+    custom_settings = models.JSONField(default=dict, blank=True, help_text="Additional custom settings")
+    
+    def __str__(self):
+        return f"Preferences for {self.user.email}"
+    
+    class Meta:
+        db_table = 'accounts_user_preferences'
+        verbose_name = 'User Preferences'
+        verbose_name_plural = 'User Preferences'
+
+
+# --- Audit Log ---
+class AuditLog(TimestampAbstract):
+    """Security and compliance audit log"""
+    ACTION_CHOICES = [
+        ('user.login', 'User Login'),
+        ('user.logout', 'User Logout'),
+        ('user.password_change', 'Password Changed'),
+        ('user.email_change', 'Email Changed'),
+        ('user.profile_update', 'Profile Updated'),
+        ('member.added', 'Member Added'),
+        ('member.removed', 'Member Removed'),
+        ('member.role_changed', 'Member Role Changed'),
+        ('invitation.sent', 'Invitation Sent'),
+        ('invitation.accepted', 'Invitation Accepted'),
+    ]
+    
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='audit_logs')
+    action = models.CharField(max_length=50, choices=ACTION_CHOICES)
+    description = models.TextField(blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(null=True, blank=True)
+
+    # Additional context (JSON field for flexibility)
+    metadata = models.JSONField(default=dict, blank=True, help_text="Additional context about the action")
+    
+    def __str__(self):
+        return f"{self.action} by {self.user} at {self.created_date}"
+    
+    @classmethod
+    def log(cls, action, user=None, description='', ip_address=None, user_agent=None, team=None, **metadata):
+        """Convenience method to create audit log entries"""
+        return cls.objects.create(
+            user=user,
+            action=action,
+            description=description,
+            ip_address=ip_address,
+            user_agent=user_agent,
+            team=team,
+            metadata=metadata
+        )
+    
+    class Meta:
+        db_table = 'accounts_audit_log'
+        verbose_name = 'Audit Log'
+        verbose_name_plural = 'Audit Logs'
+        ordering = ['-created_date']
+        indexes = [
+            models.Index(fields=['-created_date']),
+            models.Index(fields=['user', '-created_date']),
+            models.Index(fields=['action', '-created_date']),
+        ]
